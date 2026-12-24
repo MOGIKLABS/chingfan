@@ -1,8 +1,3 @@
 {
-  "framework": "vite",
-  "functions": {
-    "api/inspector/scan.ts": {
-      "maxDuration": 30
-    }
-  }
+  "git": { "deploymentEnabled": false }
 }
