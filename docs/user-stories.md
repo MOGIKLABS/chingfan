@@ -10,7 +10,7 @@
 - [ ] The form asks for a username and password, twice
 - [ ] Wrong entries show a clear error beside the field
 - [ ] After registering I am logged in and see a welcome message
-- [ ] A new account is a player, not a host
+- [ ] Anyone with an account can start a game night, and becomes its host
 
 ---
 
@@ -106,8 +106,10 @@
 **As** a player, **I want to** see exactly what each person pays **so that** we can settle up quickly.
 
 ### Acceptance criteria
-- [ ] On a self-draw, all three pay the full points
-- [ ] On a discard, the discarder pays full points and the other two pay half
+- [ ] The amounts come from the house rules for that night
+- [ ] On a self-draw, all three pay the top price
+- [ ] On a discard, the discarder pays more than the other two
+- [ ] A false win costs the person who called it the penalty in the house rules
 - [ ] Being the dealer does not change what anyone pays
 - [ ] Payments always add up to zero
 
@@ -152,7 +154,36 @@
 
 ---
 
-## 12. Look up the hands
+## 12. Keep a money log
+
+**Priority:** Must
+
+**As** a host, **I want to** record what each person starts and finishes with **so that** we know who is up and who is down.
+
+### Acceptance criteria
+- [ ] I can enter how much money each player starts with
+- [ ] I can enter what each player has left at the end
+- [ ] The page shows how much each player won or lost
+- [ ] If the start and finish totals do not match, the page says so
+- [ ] It works without recording any hands
+
+---
+
+## 13. Set our own house rules
+
+**Priority:** Must
+
+**As** a host, **I want to** set our own prices **so that** the app fits how my family plays.
+
+### Acceptance criteria
+- [ ] I can set the minimum, middle and top prices, and the false win penalty
+- [ ] The prices are already filled in, and I can change any of them
+- [ ] My prices are remembered for the next game night
+- [ ] Changing them does not alter nights already played
+
+---
+
+## 14. Look up the hands
 
 **Priority:** Should
 
@@ -164,7 +195,7 @@
 
 ---
 
-## 13. Change the round or dealer
+## 15. Change the round or dealer
 
 **Priority:** Should
 
@@ -176,7 +207,7 @@
 
 ---
 
-## 14. Switch language
+## 16. Switch language
 
 **Priority:** Should
 
@@ -188,7 +219,7 @@
 
 ---
 
-## 15. Take a photo of the hand
+## 17. Take a photo of the hand
 
 **Priority:** Could
 
@@ -202,7 +233,7 @@
 
 ---
 
-## 16. Hear the result
+## 18. Hear the result
 
 **Priority:** Could
 

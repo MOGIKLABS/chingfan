@@ -143,3 +143,7 @@ STATICFILES_DIRS = [BASE_DIR / 'static']
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# Where people go to log in, and where they land afterwards.
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'home'

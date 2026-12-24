@@ -1,0 +1,13 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}Register | ChingFan{% endblock %}
+
+{% block content %}
+  <h1><span lang="zh-HK">開戶口</span> Register</h1>
+  <form class="card" method="post" novalidate>
+    {% csrf_token %}
+    {% include 'scorebook/form_fields.html' %}
+    <button><span lang="zh-HK">開戶口</span> Create account</button>
+  </form>
+  <p class="after">Already have one? <a href="{% url 'login' %}"><span lang="zh-HK">登入</span> Log in</a></p>
+{% endblock %}

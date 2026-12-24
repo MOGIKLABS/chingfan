@@ -1,0 +1,42 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ChingFan 清番{% endblock %}</title>
+  <meta name="description" content="A simple scorebook for Hong Kong mahjong nights.">
+  <link rel="icon" href="{% static 'images/logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header class="top">
+    <a class="brand" href="{% url 'home' %}">
+      <img src="{% static 'images/logo.png' %}" alt="" width="52" height="52">
+      <span lang="zh-HK">清番</span> ChingFan
+    </a>
+    {% if user.is_authenticated %}
+      <form class="who" action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <strong>{{ user.username }}</strong>
+        <button class="small"><span lang="zh-HK">登出</span> Log out</button>
+      </form>
+    {% else %}
+      <p class="who">Not logged in</p>
+    {% endif %}
+  </header>
+
+  {% if messages %}
+    <div class="messages" role="status">
+      {% for message in messages %}
+        <p class="{{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

@@ -56,3 +56,60 @@ class TableTests(TestCase):
         self.night.delete()
         self.assertEqual(Player.objects.count(), 0)
         self.assertEqual(Hand.objects.count(), 0)
+
+
+class AccountTests(TestCase):
+    """Registering, logging in and logging out."""
+
+    password = 'green-dragon-88'
+
+    def test_home_sends_you_to_log_in_first(self):
+        """You can't see game nights while logged out."""
+        response = self.client.get('/')
+        self.assertRedirects(response, '/login/?next=/')
+
+    def test_register_logs_you_in_with_a_message(self):
+        """A new account works straight away."""
+        response = self.client.post(
+            '/register/',
+            {
+                'username': 'newplayer',
+                'password1': self.password,
+                'password2': self.password,
+            },
+            follow=True,
+        )
+        self.assertContains(response, 'Welcome, newplayer!')
+        self.assertContains(response, 'Log out')
+
+    def test_register_refuses_passwords_that_differ(self):
+        """A typing mistake shows an error and makes no account."""
+        self.client.post(
+            '/register/',
+            {
+                'username': 'newplayer',
+                'password1': self.password,
+                'password2': 'something-else-99',
+            },
+        )
+        self.assertFalse(get_user_model().objects.exists())
+
+    def test_log_in_and_out(self):
+        """The page always says whether you are logged in."""
+        get_user_model().objects.create_user('auntie', password=self.password)
+        response = self.client.post(
+            '/login/',
+            {'username': 'auntie', 'password': self.password},
+            follow=True,
+        )
+        self.assertContains(response, 'Welcome back, auntie!')
+        response = self.client.post('/logout/', follow=True)
+        self.assertContains(response, 'Not logged in')
+
+    def test_wrong_password_is_refused(self):
+        """A wrong password shows an error."""
+        get_user_model().objects.create_user('auntie', password=self.password)
+        response = self.client.post(
+            '/login/', {'username': 'auntie', 'password': 'wrong'}
+        )
+        self.assertContains(response, 'Please enter a correct username')
