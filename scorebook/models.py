@@ -42,6 +42,11 @@ class GameNight(models.Model):
     def __str__(self):
         return f'{self.title} ({self.date})'
 
+    @property
+    def round_tile(self):
+        """The round wind as one character, for its tile."""
+        return self.get_round_wind_display()[0]
+
 
 class Player(models.Model):
     """Someone sitting at the table for one game night."""
@@ -74,6 +79,16 @@ class Player(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def is_dealer(self):
+        """True for the player who is dealer now."""
+        return self.seat == self.night.dealer_seat
+
+    @property
+    def wind_tile(self):
+        """This player's seat wind. The dealer is always East."""
+        return Wind.labels[(self.seat - self.night.dealer_seat) % 4][0]
 
 
 class Hand(models.Model):

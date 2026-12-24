@@ -1,0 +1,17 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}Delete night | ChingFan{% endblock %}
+
+{% block content %}
+  <h1><span lang="zh-HK">刪除牌局？</span> Delete this night?</h1>
+  <form class="card" method="post">
+    {% csrf_token %}
+    <h2>{{ night.title }}</h2>
+    <p>{{ night.date|date:'j F Y' }}</p>
+    <p>Its players and hands will go too. You can't undo this.</p>
+    <div class="actions">
+      <a class="button plain" href="{% url 'home' %}"><span lang="zh-HK">唔好</span> Keep it</a>
+      <button><span lang="zh-HK">刪除</span> Delete</button>
+    </div>
+  </form>
+{% endblock %}

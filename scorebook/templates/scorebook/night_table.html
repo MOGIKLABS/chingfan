@@ -1,0 +1,19 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}{{ night.title }} | ChingFan{% endblock %}
+
+{% block content %}
+  <h1>{{ night.title }}</h1>
+  <div class="table">
+    {% for player in night.players.all %}
+      <div class="seat seat{{ player.seat }}">
+        {% include 'scorebook/tile.html' with wind=player.wind_tile %}
+        <strong>{{ player.name }}</strong>
+        <span class="skip">{{ player.wind_tile }}</span>
+        {% if player.is_dealer %}<span class="dealer"><span lang="zh-HK">莊</span> Dealer</span>{% endif %}
+      </div>
+    {% endfor %}
+    <p class="round"><span lang="zh-HK">{{ night.round_tile }}圈</span> Round</p>
+  </div>
+  <p class="after"><a href="{% url 'home' %}"><span lang="zh-HK">所有牌局</span> All nights</a></p>
+{% endblock %}

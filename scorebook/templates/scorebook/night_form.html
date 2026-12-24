@@ -1,0 +1,30 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit night{% else %}New night{% endif %} | ChingFan{% endblock %}
+
+{% block content %}
+  <h1>{% if form.instance.pk %}<span lang="zh-HK">改牌局</span> Edit night{% else %}<span lang="zh-HK">開枱</span> New night{% endif %}</h1>
+  <form class="card" method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form.night_fields %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <h2><span lang="zh-HK">邊個坐邊</span> Who sits where?</h2>
+    {% for wind, field in form.player_fields %}
+      <div class="field seat-field">
+        {% include 'scorebook/tile.html' %}
+        <div>
+          {{ field.label_tag }}
+          {{ field }}
+          {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    <button><span lang="zh-HK">儲存</span> Save</button>
+  </form>
+  <p class="after"><a href="{% url 'home' %}"><span lang="zh-HK">返去</span> Back</a></p>
+{% endblock %}

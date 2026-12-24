@@ -4,16 +4,32 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import LogInForm, RegisterForm
+from .forms import LogInForm, NightForm, RegisterForm
+from .models import GameNight
+
+
+def nights_for(user):
+    """The nights this person hosts or plays in."""
+    return GameNight.objects.filter(
+        Q(host=user) | Q(players__account=user)
+    ).distinct()
+
+
+def refuse(request, text):
+    """Say why not, and go back to the list of nights."""
+    messages.error(request, text)
+    return redirect('home')
 
 
 @login_required
 def home(request):
     """The first page people see once they are logged in."""
-    return render(request, 'scorebook/home.html')
+    nights = nights_for(request.user).prefetch_related('players')
+    return render(request, 'scorebook/home.html', {'nights': nights})
 
 
 def register(request):
@@ -49,3 +65,51 @@ def log_out(request):
     logout(request)
     messages.success(request, '登出咗 You are logged out.')
     return redirect('login')
+
+
+@login_required
+def night_new(request):
+    """Start a game night. Whoever starts it is the host."""
+    form = NightForm(request.POST or None)
+    form.instance.host = request.user
+    if form.is_valid():
+        night = form.save()
+        messages.success(request, f'開枱 {night.title} is ready.')
+        return redirect('night_table', pk=night.pk)
+    return render(request, 'scorebook/night_form.html', {'form': form})
+
+
+@login_required
+def night_table(request, pk):
+    """Show who is sitting where."""
+    night = nights_for(request.user).filter(pk=pk).first()
+    if night is None:
+        return refuse(request, 'You are not in that game night.')
+    return render(request, 'scorebook/night_table.html', {'night': night})
+
+
+@login_required
+def night_edit(request, pk):
+    """Change a night's name, date or players. Host only."""
+    night = GameNight.objects.filter(pk=pk, host=request.user).first()
+    if night is None:
+        return refuse(request, 'Only the host can change that game night.')
+    form = NightForm(request.POST or None, instance=night)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f'改好咗 {night.title} is updated.')
+        return redirect('night_table', pk=night.pk)
+    return render(request, 'scorebook/night_form.html', {'form': form})
+
+
+@login_required
+def night_delete(request, pk):
+    """Ask first, then delete a night and everything in it. Host only."""
+    night = GameNight.objects.filter(pk=pk, host=request.user).first()
+    if night is None:
+        return refuse(request, 'Only the host can delete that game night.')
+    if request.method == 'POST':
+        night.delete()
+        messages.success(request, f'刪除咗 {night.title} is deleted.')
+        return redirect('home')
+    return render(request, 'scorebook/night_delete.html', {'night': night})

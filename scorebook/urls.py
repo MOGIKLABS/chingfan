@@ -9,4 +9,8 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('login/', views.LogIn.as_view(), name='login'),
     path('logout/', views.log_out, name='logout'),
+    path('nights/new/', views.night_new, name='night_new'),
+    path('nights/<int:pk>/', views.night_table, name='night_table'),
+    path('nights/<int:pk>/edit/', views.night_edit, name='night_edit'),
+    path('nights/<int:pk>/delete/', views.night_delete, name='night_delete'),
 ]
