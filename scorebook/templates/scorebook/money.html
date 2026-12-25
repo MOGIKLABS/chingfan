@@ -1,0 +1,1 @@
+{% if amount > 0 %}<strong class="won"><span lang="zh-HK">贏</span> Won £{{ amount|floatformat:2 }}</strong>{% elif amount < 0 %}<strong class="lost"><span lang="zh-HK">輸</span> Lost £{{ amount|floatformat:2|slice:'1:' }}</strong>{% else %}<strong><span lang="zh-HK">打和</span> Even</strong>{% endif %}

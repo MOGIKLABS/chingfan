@@ -8,8 +8,8 @@ from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import LogInForm, NightForm, RegisterForm
-from .models import GameNight
+from .forms import LogInForm, MoneyFormSet, NightForm, RegisterForm
+from .models import GameNight, Player
 
 
 def nights_for(user):
@@ -17,6 +17,18 @@ def nights_for(user):
     return GameNight.objects.filter(
         Q(host=user) | Q(players__account=user)
     ).distinct()
+
+
+def running_totals(user):
+    """What each name has won or lost over all the nights this user hosted."""
+    totals = {}
+    for player in Player.objects.filter(night__host=user).order_by('night'):
+        if player.money_change is not None:
+            row = totals.setdefault(
+                player.name.casefold(), {'name': player.name, 'total': 0}
+            )
+            row['total'] += player.money_change
+    return sorted(totals.values(), key=lambda row: -row['total'])
 
 
 def refuse(request, text):
@@ -29,7 +41,11 @@ def refuse(request, text):
 def home(request):
     """The first page people see once they are logged in."""
     nights = nights_for(request.user).prefetch_related('players')
-    return render(request, 'scorebook/home.html', {'nights': nights})
+    return render(
+        request,
+        'scorebook/home.html',
+        {'nights': nights, 'totals': running_totals(request.user)},
+    )
 
 
 def register(request):
@@ -113,3 +129,28 @@ def night_delete(request, pk):
         messages.success(request, f'刪除咗 {night.title} is deleted.')
         return redirect('home')
     return render(request, 'scorebook/night_delete.html', {'night': night})
+
+
+@login_required
+def night_money(request, pk):
+    """The money log. Players can look, but only the host can save."""
+    night = nights_for(request.user).filter(pk=pk).first()
+    if night is None:
+        return refuse(request, 'You are not in that game night.')
+    is_host = night.host == request.user
+    if request.method == 'POST' and not is_host:
+        return refuse(request, 'Only the host can change the money.')
+    forms = None
+    if is_host:
+        forms = MoneyFormSet(
+            request.POST or None, queryset=night.players.all()
+        )
+        if forms.is_valid():
+            forms.save()
+            messages.success(request, '記低咗 Money saved.')
+            return redirect('night_money', pk=night.pk)
+    # Read the night again, so the results show what is really saved.
+    night = GameNight.objects.get(pk=pk)
+    return render(
+        request, 'scorebook/night_money.html', {'night': night, 'forms': forms}
+    )

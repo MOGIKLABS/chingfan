@@ -180,6 +180,17 @@ class NightTests(TestCase):
         self.assertContains(response, 'is updated.')
         self.assertEqual(self.names(), ['B', 'A', 'C', 'D'])
 
+    def test_money_follows_the_person_not_the_seat(self):
+        """If A moves to seat 2, A's money goes too."""
+        self.night.players.filter(name='A').update(start_money=20)
+        self.client.post(
+            f'/nights/{self.night.pk}/edit/',
+            {**self.form, 'player1': 'E', 'player2': 'A'},
+        )
+        self.assertEqual(self.names(), ['E', 'A', 'C', 'D'])
+        self.assertEqual(self.night.players.get(name='A').start_money, 20)
+        self.assertIsNone(self.night.players.get(name='E').start_money)
+
     def test_delete_asks_first(self):
         """Opening the page deletes nothing. Pressing the button does."""
         address = f'/nights/{self.night.pk}/delete/'
@@ -221,3 +232,102 @@ class NightTests(TestCase):
         self.night.save()
         winds = [player.wind_tile for player in self.night.players.all()]
         self.assertEqual(winds, ['北', '東', '南', '西'])
+
+
+class MoneyTests(TestCase):
+    """The money log."""
+
+    def setUp(self):
+        """One night with A, B, C and D, hosted by the person logged in."""
+        users = get_user_model().objects
+        self.host = users.create_user('host')
+        self.other = users.create_user('other')
+        self.night = self.make_night()
+        self.address = f'/nights/{self.night.pk}/money/'
+        self.client.force_login(self.host)
+
+    def make_night(self):
+        """A night with four players and no hands."""
+        night = GameNight.objects.create(
+            title='Test night', date=date(2026, 12, 25), host=self.host
+        )
+        for seat, name in enumerate('ABCD', start=1):
+            Player.objects.create(night=night, name=name, seat=seat)
+        return night
+
+    def save(self, *rows, night=None):
+        """Send the form. Each row is start, top up and left."""
+        night = night or self.night
+        data = {'form-TOTAL_FORMS': 4, 'form-INITIAL_FORMS': 4}
+        for i, player in enumerate(night.players.all()):
+            data[f'form-{i}-id'] = player.pk
+            for name, value in zip(
+                ['start_money', 'top_up', 'end_money'], rows[i]
+            ):
+                data[f'form-{i}-{name}'] = value
+        return self.client.post(
+            f'/nights/{night.pk}/money/', data, follow=True
+        )
+
+    def test_shows_who_won_and_lost(self):
+        """Top ups count as money brought. No hands are needed."""
+        response = self.save(
+            (20, '', '26.50'), (20, '', 20), (20, '', '23.50'), (20, 10, 20)
+        )
+        self.assertContains(response, 'Money saved.')
+        self.assertContains(response, 'Won £6.50')
+        self.assertContains(response, 'Lost £10.00')
+        self.assertContains(response, 'Even')
+        self.assertContains(response, 'The totals match.')
+
+    def test_warns_when_totals_do_not_match(self):
+        """50p has gone missing."""
+        response = self.save(
+            (20, '', '19.50'), (20, '', 20), (20, '', 20), (20, '', 20)
+        )
+        self.assertContains(response, '£0.50 is missing')
+
+    def test_start_can_be_saved_before_the_end(self):
+        """Nothing is worked out until the end amounts are in."""
+        response = self.save(*[(20, '', '')] * 4)
+        self.assertContains(response, 'Not yet', count=4)
+        self.assertNotContains(response, 'The totals')
+
+    def test_losing_everything_counts_as_zero(self):
+        """Zero left is an answer, not an empty box."""
+        response = self.save(
+            (20, '', 40), (20, '', 20), (20, '', 20), (20, '', 0)
+        )
+        self.assertContains(response, 'Lost £20.00')
+
+    def test_bad_amounts_are_refused(self):
+        """No minus money, and no end without a start."""
+        response = self.save((-1, '', ''), ('', '', 5), *[('', '', '')] * 2)
+        self.assertContains(response, 'greater than or equal to 0')
+        self.assertContains(response, 'Fill in the start too.')
+        self.assertFalse(Player.objects.exclude(end_money=None).exists())
+
+    def test_players_can_look_but_not_change(self):
+        """A player sees the results, without the form."""
+        self.night.players.filter(seat=2).update(account=self.other)
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get(self.address), 'Save')
+        response = self.save(*[(20, '', 20)] * 4)
+        self.assertContains(response, 'Only the host can change the money.')
+        self.assertFalse(Player.objects.exclude(end_money=None).exists())
+
+    def test_strangers_are_sent_back(self):
+        """Someone outside the night can't see the money."""
+        self.client.force_login(self.other)
+        self.assertRedirects(self.client.get(self.address), '/')
+
+    def test_running_total_adds_up_nights(self):
+        """A wins 6 one night and 10 the next."""
+        self.save((20, '', 26), (20, '', 14), (20, '', 20), (20, '', 20))
+        self.save(
+            (20, '', 30), (20, '', 10), (20, '', 20), (20, '', 20),
+            night=self.make_night(),
+        )
+        response = self.client.get('/')
+        self.assertContains(response, 'Won £16.00')
+        self.assertContains(response, 'Lost £16.00')

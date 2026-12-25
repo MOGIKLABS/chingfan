@@ -19,4 +19,12 @@
   {% empty %}
     <p class="after"><span lang="zh-HK">未有牌局</span> No game nights yet.</p>
   {% endfor %}
+  {% if totals %}
+    <h2 class="totals"><span lang="zh-HK">總數</span> Running total</h2>
+    <ul class="card results">
+      {% for row in totals %}
+        <li><span class="name">{{ row.name }}</span>{% include 'scorebook/money.html' with amount=row.total %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
 {% endblock %}

@@ -47,6 +47,23 @@ class GameNight(models.Model):
         """The round wind as one character, for its tile."""
         return self.get_round_wind_display()[0]
 
+    @property
+    def money_check(self):
+        """Compare the money brought with the money left.
+
+        Gives nothing until every player has both amounts.
+        """
+        players = self.players.all()
+        if not players or any(p.money_change is None for p in players):
+            return None
+        brought = sum(p.start_money + p.top_up for p in players)
+        left = sum(p.end_money for p in players)
+        return {
+            'brought': brought,
+            'left': left,
+            'difference': abs(brought - left),
+        }
+
 
 class Player(models.Model):
     """Someone sitting at the table for one game night."""
@@ -64,6 +81,28 @@ class Player(models.Model):
         related_name='seats',
         null=True,
         blank=True,
+    )
+
+    start_money = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
+    top_up = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=0,
+        blank=True,
+        validators=[MinValueValidator(0)],
+    )
+    end_money = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(0)],
     )
 
     class Meta:
@@ -89,6 +128,13 @@ class Player(models.Model):
     def wind_tile(self):
         """This player's seat wind. The dealer is always East."""
         return Wind.labels[(self.seat - self.night.dealer_seat) % 4][0]
+
+    @property
+    def money_change(self):
+        """Pounds won, or a minus number if they lost."""
+        if self.start_money is None or self.end_money is None:
+            return None
+        return self.end_money - self.start_money - self.top_up
 
 
 class Hand(models.Model):

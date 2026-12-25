@@ -89,14 +89,65 @@ class NightForm(forms.ModelForm):
     def save(self, commit=True):
         """Save the night, then its players."""
         night = super().save()
-        # Clear the old names first, so two players can swap seats.
-        for player in night.players.all():
-            player.name = f'(seat {player.seat})'
+        names = {s: self.cleaned_data[f'player{s}'] for s in range(1, 5)}
+        spare = {p.name.casefold(): p for p in night.players.all()}
+        seats = {}
+        # Someone who only changed seat keeps their own money and hands.
+        for seat, name in names.items():
+            if name.casefold() in spare:
+                seats[seat] = spare.pop(name.casefold())
+        # Any other new name is a correction to whoever is left over.
+        spare = sorted(spare.values(), key=lambda p: p.seat)
+        for seat in names:
+            if seat not in seats:
+                same = [p for p in spare if p.seat == seat]
+                player = (same or spare or [Player(night=night)])[0]
+                if player in spare:
+                    spare.remove(player)
+                seats[seat] = player
+        # Clear every seat and name first, so two players can swap.
+        for seat, player in seats.items():
+            if player.pk:
+                player.seat, player.name = seat + 10, f'(moving {seat})'
+                player.save()
+        for seat, player in seats.items():
+            player.seat, player.name = seat, names[seat]
             player.save()
-        for seat in range(1, 5):
-            Player.objects.update_or_create(
-                night=night,
-                seat=seat,
-                defaults={'name': self.cleaned_data[f'player{seat}']},
-            )
         return night
+
+
+class MoneyForm(forms.ModelForm):
+    """One player's money: at the start, added, and left at the end."""
+
+    class Meta:
+        model = Player
+        fields = ['start_money', 'top_up', 'end_money']
+        labels = {
+            'start_money': '開始 Start',
+            'top_up': '加錢 Top up',
+            'end_money': '剩低 Left',
+        }
+
+    def __init__(self, *args, **kwargs):
+        """Bring up the number keyboard on phones."""
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['inputmode'] = 'decimal'
+
+    def clean_top_up(self):
+        """An empty top up box means nothing was added."""
+        return self.cleaned_data['top_up'] or 0
+
+    def clean(self):
+        """There is nothing to compare without a starting amount."""
+        data = super().clean()
+        if (
+            data.get('end_money') is not None
+            and 'start_money' not in self.errors
+            and data.get('start_money') is None
+        ):
+            self.add_error('start_money', 'Fill in the start too.')
+        return data
+
+
+MoneyFormSet = forms.modelformset_factory(Player, form=MoneyForm, extra=0)

@@ -1,0 +1,48 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}Money, {{ night.title }} | ChingFan{% endblock %}
+
+{% block content %}
+  <h1><span lang="zh-HK">計錢</span> Money</h1>
+  <p class="after">{{ night.title }}, {{ night.date|date:'j F Y' }}</p>
+
+  {% with check=night.money_check %}
+    {% if check.difference %}
+      <p class="notice" role="alert"><span lang="zh-HK">唔啱數</span> The totals don't match. You brought £{{ check.brought|floatformat:2 }} and have £{{ check.left|floatformat:2 }} left, so £{{ check.difference|floatformat:2 }} is {% if check.left < check.brought %}missing{% else %}extra{% endif %}. Count again.</p>
+    {% elif check %}
+      <p class="notice good"><span lang="zh-HK">啱數</span> The totals match.</p>
+    {% endif %}
+  {% endwith %}
+
+  <ul class="card results">
+    {% for player in night.players.all %}
+      <li>
+        {% include 'scorebook/tile.html' with wind=player.wind_tile %}
+        <span class="name">{{ player.name }}</span>
+        {% if player.money_change is None %}<span><span lang="zh-HK">未計</span> Not yet</span>{% else %}{% include 'scorebook/money.html' with amount=player.money_change %}{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if forms %}
+    <form class="card" method="post" novalidate>
+      {% csrf_token %}
+      {{ forms.management_form }}
+      <p>Amounts are in pounds. Leave top up empty if nobody bought back in.</p>
+      {% for form in forms %}
+        <fieldset>
+          <legend>{{ form.instance.name }}</legend>
+          {{ form.id }}
+          <div class="three">
+            {% for field in form.visible_fields %}
+              <div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+            {% endfor %}
+          </div>
+          {% for field in form.visible_fields %}{% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}{% endfor %}
+        </fieldset>
+      {% endfor %}
+      <button><span lang="zh-HK">儲存</span> Save</button>
+    </form>
+  {% endif %}
+  <p class="after"><a href="{% url 'night_table' night.pk %}"><span lang="zh-HK">返去張枱</span> Back to the table</a></p>
+{% endblock %}
