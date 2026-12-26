@@ -38,9 +38,12 @@ ALLOWED_HOSTS = [
     host for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host
 ]
 
-# Render tells the app its own web address.
-if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
-    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
+# Vercel tells the app its own web addresses.
+for name in [
+    'VERCEL_PROJECT_PRODUCTION_URL', 'VERCEL_BRANCH_URL', 'VERCEL_URL'
+]:
+    if os.environ.get(name):
+        ALLOWED_HOSTS.append(os.environ[name])
 
 # Extra locks for the live site. They need HTTPS, so they stay off on a laptop.
 if not DEBUG:
@@ -108,6 +111,8 @@ DATABASES = {
         default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
         conn_max_age=600,
         conn_health_checks=True,
+        # Neon shares its connections, which these don't work with.
+        disable_server_side_cursors=True,
     )
 }
 

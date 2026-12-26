@@ -5,8 +5,11 @@ requires-python = ">=3.13"
 dependencies = [
     "dj-database-url>=3.2.0",
     "django>=5.2,<5.3",
-    "gunicorn>=27.0.1",
     "psycopg[binary]>=3.3.11",
     "python-dotenv>=1.2.4",
     "whitenoise>=6.12.0",
 ]
+
+# Vercel runs this each time it builds the site.
+[tool.vercel.scripts]
+build = "python manage.py migrate"

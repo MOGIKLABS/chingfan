@@ -23,13 +23,13 @@ uv run python manage.py runserver
 
 ## Put it online
 
-The live site runs on [Render](https://render.com), with its database on [Neon](https://neon.com).
+The live site runs on [Vercel](https://vercel.com), with its database on [Neon](https://neon.com). Both are in Frankfurt.
 
 1. In Neon, make a project in the Frankfurt region and copy its connection string.
-2. In Render, choose New, then Blueprint, and pick this repo. `render.yaml` holds the settings.
-3. When Render asks for `DATABASE_URL`, paste the connection string.
+2. In Vercel, import this repo.
+3. Before deploying, add two environment variables: `DATABASE_URL`, which is the connection string, and `SECRET_KEY`, a long random value.
 
-Render makes its own `SECRET_KEY`, keeps `DEBUG` off, and updates the site after every push to `main`.
+Vercel updates the site after every push to `main`, and brings the database up to date as it does. `DEBUG` stays off.
 
 ## Security
 
