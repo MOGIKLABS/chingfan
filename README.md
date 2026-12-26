@@ -21,6 +21,16 @@ uv run python manage.py runserver
 
 3. Open http://127.0.0.1:8000
 
+## Put it online
+
+The live site runs on [Render](https://render.com), with its database on [Neon](https://neon.com).
+
+1. In Neon, make a project in the Frankfurt region and copy its connection string.
+2. In Render, choose New, then Blueprint, and pick this repo. `render.yaml` holds the settings.
+3. When Render asks for `DATABASE_URL`, paste the connection string.
+
+Render makes its own `SECRET_KEY`, keeps `DEBUG` off, and updates the site after every push to `main`.
+
 ## Security
 
 - Passwords and keys live in `.env`, which is never committed.
