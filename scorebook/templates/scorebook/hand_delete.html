@@ -1,0 +1,17 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}Delete hand | ChingFan{% endblock %}
+
+{% block content %}
+  <h1><span lang="zh-HK">刪除呢鋪？</span> Delete this hand?</h1>
+  <form class="card" method="post">
+    {% csrf_token %}
+    <h2>{{ hand.winner.name }}{% if not hand.false_win %}, {{ hand.fan }} <span lang="zh-HK">番</span> fan{% endif %}</h2>
+    <p>{% include 'scorebook/hand_kind.html' %}</p>
+    <p>Everyone's score will change. You can't undo this.</p>
+    <div class="actions">
+      <a class="button plain" href="{% url 'night_table' night.pk %}"><span lang="zh-HK">唔好</span> Keep it</a>
+      <button><span lang="zh-HK">刪除</span> Delete</button>
+    </div>
+  </form>
+{% endblock %}

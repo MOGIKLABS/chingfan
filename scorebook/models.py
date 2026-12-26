@@ -152,6 +152,33 @@ class GameNight(Prices):
         """The round wind as one character, for its tile."""
         return self.get_round_wind_display()[0]
 
+    def price_for(self, fan):
+        """What the discarder and the others pay for this many fan."""
+        if fan >= self.top_fan:
+            return self.top_discarder, self.top_others
+        if fan >= self.middle_fan:
+            return self.middle_discarder, self.middle_others
+        return self.low_discarder, self.low_others
+
+    def go_back_to(self, hand):
+        """Put the dealer and round back to how they were for this hand."""
+        self.dealer_seat = hand.dealer.seat
+        self.round_wind = hand.round_wind
+
+    def move_on_from(self, hand):
+        """Get ready for the next hand.
+
+        A dealer who wins stays dealer. Otherwise the next seat deals,
+        and the round changes once everyone has had a turn.
+        """
+        self.go_back_to(hand)
+        if hand.winner_id != hand.dealer_id:
+            self.dealer_seat = self.dealer_seat % 4 + 1
+            if self.dealer_seat == 1:
+                winds = Wind.values
+                now = winds.index(self.round_wind)
+                self.round_wind = winds[(now + 1) % 4]
+
     @property
     def money_check(self):
         """Compare the money brought with the money left.
@@ -235,6 +262,14 @@ class Player(models.Model):
         return Wind.labels[(self.seat - self.night.dealer_seat) % 4][0]
 
     @property
+    def score(self):
+        """Pounds won or lost so far, added up from every hand."""
+        return sum(
+            (hand.payments[self.pk] for hand in self.night.hands.all()),
+            Decimal(0),
+        )
+
+    @property
     def money_change(self):
         """Pounds won, or a minus number if they lost."""
         if self.start_money is None or self.end_money is None:
@@ -243,7 +278,11 @@ class Player(models.Model):
 
 
 class Hand(models.Model):
-    """One winning hand. No discarder means it was self-drawn."""
+    """One winning hand. No discarder means it was self-drawn.
+
+    On a false win, the discarder is whoever wrongly said they had won,
+    and the winner is the person who really had the winning hand.
+    """
 
     night = models.ForeignKey(
         GameNight, on_delete=models.CASCADE, related_name='hands'
@@ -266,7 +305,7 @@ class Hand(models.Model):
     flowers = models.JSONField(default=list, blank=True)
     extras = models.JSONField(default=list, blank=True)
     fan = models.PositiveSmallIntegerField(default=0)
-    points = models.PositiveIntegerField(default=0)
+    false_win = models.BooleanField(default=False)
     created = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -281,3 +320,24 @@ class Hand(models.Model):
 
     def __str__(self):
         return f'{self.winner} won with {self.fan} fan'
+
+    @property
+    def payments(self):
+        """What each player gets, by player id. Minus means they pay."""
+        night = self.night
+        discarder_pays, others_pay = night.price_for(self.fan)
+        result = {}
+        for player in night.players.all():
+            if player.pk == self.winner_id:
+                continue
+            is_discarder = player.pk == self.discarder_id
+            if self.false_win:
+                pays = night.false_win if is_discarder else Decimal(0)
+            elif self.discarder_id is None:
+                pays = night.self_draw
+            else:
+                pays = discarder_pays if is_discarder else others_pay
+            result[player.pk] = -pays
+        # The winner gets exactly what the others pay.
+        result[self.winner_id] = -sum(result.values())
+        return result

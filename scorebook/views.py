@@ -15,7 +15,8 @@ from .forms import (
     NightForm,
     RegisterForm,
 )
-from .models import GameNight, HouseRules, Player
+from .hand_steps import HandSteps
+from .models import GameNight, Hand, HouseRules, Player
 
 
 def nights_for(user):
@@ -115,7 +116,13 @@ def night_table(request, pk):
     night = nights_for(request.user).filter(pk=pk).first()
     if night is None:
         return refuse(request, 'You are not in that game night.')
-    return render(request, 'scorebook/night_table.html', {'night': night})
+    # Newest first, with what the host needs to correct a mistake.
+    hands = night.hands.select_related('winner', 'discarder').reverse()
+    return render(
+        request,
+        'scorebook/night_table.html',
+        {'night': night, 'hands': hands},
+    )
 
 
 @login_required
@@ -181,3 +188,74 @@ def house_rules(request):
         messages.success(request, '改好咗 House rules saved.')
         return redirect('house_rules')
     return render(request, 'scorebook/house_rules.html', {'form': form})
+
+
+@login_required
+def hand_new(request, pk):
+    """Record a winning hand, one question at a time. Host only."""
+    night = GameNight.objects.filter(pk=pk, host=request.user).first()
+    if night is None:
+        return refuse(request, 'Only the host can record a hand.')
+    hand = Hand(
+        night=night,
+        dealer=night.players.get(seat=night.dealer_seat),
+        round_wind=night.round_wind,
+    )
+    steps = HandSteps(hand, request.POST or request.GET)
+    if request.method == 'POST' and steps.complete:
+        # A second tap on Save arrives after the first hand is in.
+        if request.POST.get('count') == str(night.hands.count()):
+            steps.fill_in()
+            hand.save()
+            night.move_on_from(hand)
+            night.save()
+            messages.success(request, '記低咗 Hand saved.')
+        return redirect('night_table', pk=night.pk)
+    return render(
+        request,
+        'scorebook/hand_step.html',
+        {'night': night, 'steps': steps, 'count': night.hands.count()},
+    )
+
+
+@login_required
+def hand_edit(request, pk):
+    """Correct a saved hand. It opens with the saved answers. Host only."""
+    hand = Hand.objects.filter(pk=pk, night__host=request.user).first()
+    if hand is None:
+        return refuse(request, 'Only the host can change that hand.')
+    night = hand.night
+    steps = HandSteps(
+        hand, request.POST or request.GET or HandSteps.saved_answers(hand)
+    )
+    if request.method == 'POST' and steps.complete:
+        steps.fill_in()
+        hand.save()
+        # Correcting the newest hand can change who deals next.
+        if hand == night.hands.last():
+            night.move_on_from(hand)
+            night.save()
+        messages.success(request, '改好咗 Hand updated.')
+        return redirect('night_table', pk=night.pk)
+    return render(
+        request, 'scorebook/hand_step.html', {'night': night, 'steps': steps}
+    )
+
+
+@login_required
+def hand_delete(request, pk):
+    """Ask first, then delete a hand. Host only."""
+    hand = Hand.objects.filter(pk=pk, night__host=request.user).first()
+    if hand is None:
+        return refuse(request, 'Only the host can delete that hand.')
+    night = hand.night
+    if request.method == 'POST':
+        if hand == night.hands.last():
+            night.go_back_to(hand)
+            night.save()
+        hand.delete()
+        messages.success(request, '刪除咗 Hand deleted.')
+        return redirect('night_table', pk=night.pk)
+    return render(
+        request, 'scorebook/hand_delete.html', {'night': night, 'hand': hand}
+    )

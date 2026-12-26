@@ -25,7 +25,7 @@ class GameNightAdmin(admin.ModelAdmin):
 class HandAdmin(admin.ModelAdmin):
     """Winning hands."""
 
-    list_display = ['winner', 'night', 'fan', 'points']
+    list_display = ['winner', 'night', 'fan', 'false_win']
 
 
 admin.site.register(HouseRules)

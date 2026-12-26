@@ -1,0 +1,1 @@
+{% if amount > 0 %}+£{{ amount|floatformat:2 }}{% elif amount < 0 %}-£{{ amount|floatformat:2|slice:'1:' }}{% else %}£0.00{% endif %}

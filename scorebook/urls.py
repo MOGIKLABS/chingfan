@@ -15,4 +15,7 @@ urlpatterns = [
     path('nights/<int:pk>/edit/', views.night_edit, name='night_edit'),
     path('nights/<int:pk>/delete/', views.night_delete, name='night_delete'),
     path('nights/<int:pk>/money/', views.night_money, name='night_money'),
+    path('nights/<int:pk>/hands/new/', views.hand_new, name='hand_new'),
+    path('hands/<int:pk>/edit/', views.hand_edit, name='hand_edit'),
+    path('hands/<int:pk>/delete/', views.hand_delete, name='hand_delete'),
 ]

@@ -424,3 +424,163 @@ class HouseRulesTests(TestCase):
         self.assertRedirects(
             self.client.get('/rules/'), '/login/?next=/rules/'
         )
+
+
+class HandTests(TestCase):
+    """Recording, correcting and deleting a hand."""
+
+    def setUp(self):
+        """One night with A dealing, hosted by the person logged in."""
+        users = get_user_model().objects
+        self.host = users.create_user('host')
+        self.other = users.create_user('other')
+        self.night = GameNight.objects.create(
+            title='Test night', date=date(2026, 12, 26), host=self.host
+        )
+        self.a, self.b, self.c, self.d = [
+            Player.objects.create(night=self.night, name=name, seat=seat)
+            for seat, name in enumerate('ABCD', start=1)
+        ]
+        self.new = f'/nights/{self.night.pk}/hands/new/'
+        self.client.force_login(self.host)
+
+    def record(self, winner, kind, other=None, fan=3, address=None):
+        """Press Save on the last screen."""
+        data = {'winner': winner.pk, 'kind': kind, 'fan': fan}
+        data['count'] = self.night.hands.count()
+        if other:
+            data['other'] = other.pk
+        return self.client.post(address or self.new, data, follow=True)
+
+    def scores(self):
+        """Everyone's score in seat order, as text."""
+        night = GameNight.objects.get(pk=self.night.pk)
+        return [f'{player.score:.2f}' for player in night.players.all()]
+
+    def table(self):
+        """Who deals next, and the round."""
+        self.night.refresh_from_db()
+        return self.night.dealer_seat, self.night.round_wind
+
+    def test_each_price_level(self):
+        """3 fan is small, 4 to 6 is middle, 7 and up is big."""
+        for fan, expected in [
+            (3, ['0.90', '-0.50', '-0.20', '-0.20']),
+            (4, ['1.30', '-0.70', '-0.30', '-0.30']),
+            (6, ['1.30', '-0.70', '-0.30', '-0.30']),
+            (7, ['2.00', '-1.00', '-0.50', '-0.50']),
+            (13, ['2.00', '-1.00', '-0.50', '-0.50']),
+        ]:
+            with self.subTest(fan=fan):
+                self.night.hands.all().delete()
+                self.record(self.a, 'discard', self.b, fan)
+                self.assertEqual(self.scores(), expected)
+
+    def test_self_draw_costs_everyone_the_same(self):
+        """All three pay the self-draw price."""
+        self.record(self.b, 'self')
+        self.assertEqual(self.scores(), ['-1.00', '3.00', '-1.00', '-1.00'])
+
+    def test_false_win(self):
+        """D called it wrongly, so D pays A, who really had it."""
+        self.record(self.a, 'false', self.d)
+        self.assertEqual(self.scores(), ['2.00', '0.00', '0.00', '-2.00'])
+
+    def test_scores_add_up_to_zero(self):
+        """Money only moves between players."""
+        self.record(self.a, 'discard', self.b, 3)
+        self.record(self.c, 'self', fan=9)
+        self.record(self.d, 'false', self.a)
+        self.record(self.b, 'discard', self.d, 5)
+        self.assertEqual(sum(Decimal(x) for x in self.scores()), 0)
+
+    def test_going_back_keeps_the_answers(self):
+        """The How screen still marks what was chosen."""
+        answers = f'winner={self.a.pk}&kind=discard&other={self.b.pk}&fan=5'
+        page = self.client.get(f'{self.new}?{answers}&step=how')
+        self.assertContains(page, 'aria-current="true"', count=1)
+        self.assertContains(page, 'fan=5')
+        self.assertEqual(self.night.hands.count(), 0)
+
+    def test_nonsense_answers_are_ignored(self):
+        """Nobody can discard to themselves, or win with 2 fan."""
+        self.record(self.a, 'discard', self.a)
+        self.record(self.a, 'self', fan=2)
+        self.record(self.a, 'self', fan='lots')
+        self.assertEqual(self.night.hands.count(), 0)
+
+    def test_a_double_tap_saves_once(self):
+        """The same page sent twice makes one hand."""
+        data = {'winner': self.a.pk, 'kind': 'self', 'fan': 3, 'count': 0}
+        self.client.post(self.new, data)
+        self.client.post(self.new, data)
+        self.assertEqual(self.night.hands.count(), 1)
+
+    def test_dealer_stays_after_winning(self):
+        """A deals and wins, so A deals again."""
+        self.record(self.a, 'self')
+        self.assertEqual(self.table(), (1, 'east'))
+
+    def test_dealer_and_round_move_on(self):
+        """After all four have dealt and lost, the South round starts."""
+        for winner, expected in [
+            (self.b, (2, 'east')),
+            (self.c, (3, 'east')),
+            (self.d, (4, 'east')),
+            (self.a, (1, 'south')),
+        ]:
+            self.record(winner, 'self')
+            self.assertEqual(self.table(), expected)
+
+    def test_edit_opens_with_the_saved_answers(self):
+        """It starts on the last screen, filled in."""
+        self.record(self.a, 'discard', self.b, 5)
+        page = self.client.get(f'/hands/{self.night.hands.get().pk}/edit/')
+        self.assertContains(page, 'Gets £1.30')
+        self.assertContains(page, 'B <span lang="zh-HK">出銃</span>')
+
+    def test_edit_updates_scores_and_dealer(self):
+        """B's win was really A's, so A should still be dealing."""
+        self.record(self.b, 'self')
+        address = f'/hands/{self.night.hands.get().pk}/edit/'
+        response = self.record(self.a, 'self', address=address)
+        self.assertContains(response, 'Hand updated.')
+        self.assertEqual(self.scores()[0], '3.00')
+        self.assertEqual(self.table(), (1, 'east'))
+
+    def test_editing_an_older_hand_leaves_the_dealer(self):
+        """Only the newest hand decides who deals next."""
+        self.record(self.b, 'self')
+        self.record(self.c, 'self')
+        address = f'/hands/{self.night.hands.first().pk}/edit/'
+        self.record(self.a, 'self', address=address)
+        self.assertEqual(self.table(), (3, 'east'))
+
+    def test_delete_asks_first_then_puts_things_back(self):
+        """Scores and dealer go back to how they were."""
+        self.record(self.b, 'self')
+        address = f'/hands/{self.night.hands.get().pk}/delete/'
+        self.assertContains(self.client.get(address), 'Delete this hand?')
+        self.assertEqual(self.night.hands.count(), 1)
+        response = self.client.post(address, follow=True)
+        self.assertContains(response, 'Hand deleted.')
+        self.assertEqual(self.scores(), ['0.00'] * 4)
+        self.assertEqual(self.table(), (1, 'east'))
+
+    def test_players_can_look_but_not_change(self):
+        """A player sees the scores, but no buttons and no edit pages."""
+        self.record(self.a, 'self')
+        self.b.account = self.other
+        self.b.save()
+        self.client.force_login(self.other)
+        page = self.client.get(f'/nights/{self.night.pk}/')
+        self.assertContains(page, '+£3.00')
+        self.assertNotContains(page, 'Someone won!')
+        self.assertNotContains(page, '/hands/')
+        hand = self.night.hands.get().pk
+        for address in [
+            self.new, f'/hands/{hand}/edit/', f'/hands/{hand}/delete/'
+        ]:
+            response = self.record(self.b, 'self', address=address)
+            self.assertContains(response, 'Only the host can')
+        self.assertEqual(self.night.hands.get().winner, self.a)

@@ -1,0 +1,46 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}{{ steps.en }} | ChingFan{% endblock %}
+
+{% block content %}
+  <p class="step"><a href="{% if steps.back %}{{ steps.back }}{% else %}{% url 'night_table' night.pk %}{% endif %}"><span lang="zh-HK">返去</span> Back</a> <span>{{ steps.number }} / 4</span></p>
+  <h1><span lang="zh-HK">{{ steps.zh }}</span> {{ steps.en }}</h1>
+
+  {% if steps.step == 'result' %}
+    <ul class="card results">
+      {% for row in steps.results %}
+        <li>
+          {% include 'scorebook/tile.html' with wind=row.player.wind_tile %}
+          <span class="name">{{ row.player.name }}</span>
+          {% if row.amount > 0 %}<strong class="won"><span lang="zh-HK">收</span> Gets £{{ row.amount|floatformat:2 }}</strong>{% elif row.amount < 0 %}<strong class="lost"><span lang="zh-HK">畀</span> Pays £{{ row.amount|floatformat:2|slice:'1:' }}</strong>{% else %}<strong>£0.00</strong>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="after">{% if not steps.hand.false_win %}<b>{{ steps.hand.fan }} <span lang="zh-HK">番</span> fan</b>, {% endif %}{% include 'scorebook/hand_kind.html' with hand=steps.hand %}</p>
+    <form method="post">
+      {% csrf_token %}
+      {% for name, value in steps.answers.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <input type="hidden" name="count" value="{{ count }}">
+      <button><span lang="zh-HK">記低</span> Save</button>
+    </form>
+  {% elif steps.step == 'fan' %}
+    <div class="choices three-wide">
+      {% for choice in steps.fan_choices %}
+        <a class="choice" href="{{ choice.link }}"{% if choice.chosen %} aria-current="true"{% endif %}><strong>{{ choice.fan }}</strong> <span><span lang="zh-HK">番</span> fan</span></a>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% if steps.step == 'how' %}
+      <a class="choice wide" href="{{ steps.self_draw.link }}"{% if steps.self_draw.chosen %} aria-current="true"{% endif %}><strong lang="zh-HK">自摸</strong> <span>Self-drawn</span></a>
+      <h2><span lang="zh-HK">定係邊個出銃？</span> Or who discarded it?</h2>
+    {% endif %}
+    <div class="choices{% if steps.step != 'who' %} three-wide{% endif %}">
+      {% for choice in steps.player_choices %}
+        <a class="choice" href="{{ choice.link }}"{% if choice.chosen %} aria-current="true"{% endif %}>{% include 'scorebook/tile.html' with wind=choice.player.wind_tile %}<strong>{{ choice.player.name }}</strong></a>
+      {% endfor %}
+    </div>
+    {% if steps.step == 'how' %}
+      <p class="after"><a href="{{ steps.false_win.link }}"><span lang="zh-HK">有人詐糊</span> Someone else called a win by mistake</a></p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
