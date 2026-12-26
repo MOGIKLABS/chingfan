@@ -1,5 +1,7 @@
 """Database tables for the scorebook."""
 
+from decimal import Decimal
+
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -14,7 +16,114 @@ class Wind(models.TextChoices):
     NORTH = 'north', '北 North'
 
 
-class GameNight(models.Model):
+class Prices(models.Model):
+    """What each hand costs, in pounds.
+
+    This has no table of its own. House rules and game nights both
+    copy these columns, already filled in with one family's prices.
+    """
+
+    minimum_fan = models.PositiveSmallIntegerField(
+        default=3,
+        validators=[MinValueValidator(1), MaxValueValidator(13)],
+    )
+    low_discarder = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('0.50'),
+        validators=[MinValueValidator(0)],
+    )
+    low_others = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('0.20'),
+        validators=[MinValueValidator(0)],
+    )
+    middle_fan = models.PositiveSmallIntegerField(
+        default=4,
+        validators=[MinValueValidator(1), MaxValueValidator(13)],
+    )
+    middle_discarder = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('0.70'),
+        validators=[MinValueValidator(0)],
+    )
+    middle_others = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('0.30'),
+        validators=[MinValueValidator(0)],
+    )
+    top_fan = models.PositiveSmallIntegerField(
+        default=7,
+        validators=[MinValueValidator(1), MaxValueValidator(13)],
+    )
+    top_discarder = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('1.00'),
+        validators=[MinValueValidator(0)],
+    )
+    top_others = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('0.50'),
+        validators=[MinValueValidator(0)],
+    )
+    self_draw = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('1.00'),
+        validators=[MinValueValidator(0)],
+    )
+    false_win = models.DecimalField(
+        max_digits=7,
+        decimal_places=2,
+        default=Decimal('2.00'),
+        validators=[MinValueValidator(0)],
+    )
+
+    class Meta:
+        abstract = True
+
+    @property
+    def price_rows(self):
+        """The three price levels, ready to show in a table."""
+        return [
+            {
+                'fan': getattr(self, f'{fan}_fan'),
+                'discarder': getattr(self, f'{level}_discarder'),
+                'others': getattr(self, f'{level}_others'),
+            }
+            for fan, level in [
+                ('minimum', 'low'), ('middle', 'middle'), ('top', 'top')
+            ]
+        ]
+
+
+class HouseRules(Prices):
+    """One person's own prices, used for every new night they host."""
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='house_rules',
+    )
+
+    class Meta:
+        verbose_name_plural = 'house rules'
+
+    def __str__(self):
+        return f'House rules for {self.user}'
+
+    def copy_to(self, night):
+        """Give a night its own copy, so later changes don't touch it."""
+        for field in Prices._meta.get_fields():
+            setattr(night, field.name, getattr(self, field.name))
+
+
+class GameNight(Prices):
     """One evening of mahjong, run by a host."""
 
     title = models.CharField(max_length=60)
@@ -23,10 +132,6 @@ class GameNight(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='hosted_nights',
-    )
-    minimum_fan = models.PositiveSmallIntegerField(
-        default=3,
-        validators=[MinValueValidator(1), MaxValueValidator(13)],
     )
     round_wind = models.CharField(
         max_length=5, choices=Wind.choices, default=Wind.EAST

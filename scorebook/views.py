@@ -8,8 +8,14 @@ from django.db.models import Q
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .forms import LogInForm, MoneyFormSet, NightForm, RegisterForm
-from .models import GameNight, Player
+from .forms import (
+    HouseRulesForm,
+    LogInForm,
+    MoneyFormSet,
+    NightForm,
+    RegisterForm,
+)
+from .models import GameNight, HouseRules, Player
 
 
 def nights_for(user):
@@ -17,6 +23,13 @@ def nights_for(user):
     return GameNight.objects.filter(
         Q(host=user) | Q(players__account=user)
     ).distinct()
+
+
+def rules_for(user):
+    """This person's house rules, or the usual prices if they have none."""
+    return HouseRules.objects.filter(user=user).first() or HouseRules(
+        user=user
+    )
 
 
 def running_totals(user):
@@ -88,6 +101,7 @@ def night_new(request):
     """Start a game night. Whoever starts it is the host."""
     form = NightForm(request.POST or None)
     form.instance.host = request.user
+    rules_for(request.user).copy_to(form.instance)
     if form.is_valid():
         night = form.save()
         messages.success(request, f'開枱 {night.title} is ready.')
@@ -154,3 +168,16 @@ def night_money(request, pk):
     return render(
         request, 'scorebook/night_money.html', {'night': night, 'forms': forms}
     )
+
+
+@login_required
+def house_rules(request):
+    """Set your own prices. They apply to nights you start from now on."""
+    form = HouseRulesForm(
+        request.POST or None, instance=rules_for(request.user)
+    )
+    if form.is_valid():
+        form.save()
+        messages.success(request, '改好咗 House rules saved.')
+        return redirect('house_rules')
+    return render(request, 'scorebook/house_rules.html', {'form': form})

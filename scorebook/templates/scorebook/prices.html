@@ -1,0 +1,15 @@
+<details class="card prices">
+  <summary><span lang="zh-HK">邊個畀幾多</span> Who pays what</summary>
+  <table>
+    <thead>
+      <tr><th scope="col"><span lang="zh-HK">番</span> Fan</th><th scope="col"><span lang="zh-HK">出銃</span> Discarder</th><th scope="col"><span lang="zh-HK">其他人</span> Others</th></tr>
+    </thead>
+    <tbody>
+      {% for row in night.price_rows %}
+        <tr><th scope="row">{{ row.fan }}+</th><td>£{{ row.discarder|floatformat:2 }}</td><td>£{{ row.others|floatformat:2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><b><span lang="zh-HK">自摸</span> Self-draw:</b> everyone pays £{{ night.self_draw|floatformat:2 }}</p>
+  <p><b><span lang="zh-HK">詐糊</span> False win:</b> they pay £{{ night.false_win|floatformat:2 }}</p>
+</details>

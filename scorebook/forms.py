@@ -5,7 +5,7 @@ from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.db import transaction
 from django.utils import timezone
 
-from .models import GameNight, Player, Wind
+from .models import GameNight, HouseRules, Player, Wind
 
 
 class RegisterForm(UserCreationForm):
@@ -151,3 +151,78 @@ class MoneyForm(forms.ModelForm):
 
 
 MoneyFormSet = forms.modelformset_factory(Player, form=MoneyForm, extra=0)
+
+
+class HouseRulesForm(forms.ModelForm):
+    """Set the prices for each kind of hand."""
+
+    class Meta:
+        model = HouseRules
+        exclude = ['user']
+        labels = {
+            **dict.fromkeys(
+                ['minimum_fan', 'middle_fan', 'top_fan'], '幾多番起 From fan'
+            ),
+            **dict.fromkeys(
+                ['low_discarder', 'middle_discarder', 'top_discarder'],
+                '出銃 Discarder £',
+            ),
+            **dict.fromkeys(
+                ['low_others', 'middle_others', 'top_others'],
+                '其他人 Others £',
+            ),
+            'self_draw': '自摸 Self-draw, each pays £',
+            'false_win': '詐糊 False win, they pay £',
+        }
+
+    def __init__(self, *args, **kwargs):
+        """Bring up the number keyboard on phones."""
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['inputmode'] = 'decimal'
+
+    def levels(self):
+        """The nine boxes, in three groups of three."""
+        return [
+            ('細牌 Small hands', [
+                self['minimum_fan'],
+                self['low_discarder'],
+                self['low_others'],
+            ]),
+            ('中牌 Middle hands', [
+                self['middle_fan'],
+                self['middle_discarder'],
+                self['middle_others'],
+            ]),
+            ('大牌 Big hands', [
+                self['top_fan'],
+                self['top_discarder'],
+                self['top_others'],
+            ]),
+        ]
+
+    def single_fields(self):
+        """The two prices that don't depend on the fan."""
+        return [self['self_draw'], self['false_win']]
+
+    def clean(self):
+        """The levels must go up, and the discarder can't pay less."""
+        data = super().clean()
+        for lower, higher in [
+            ('minimum_fan', 'middle_fan'), ('middle_fan', 'top_fan')
+        ]:
+            if data.get(lower) and data.get(higher):
+                if data[higher] <= data[lower]:
+                    self.add_error(
+                        higher, f'This must be more than {data[lower]} fan.'
+                    )
+        for level in ['low', 'middle', 'top']:
+            discarder = data.get(f'{level}_discarder')
+            others = data.get(f'{level}_others')
+            if discarder is not None and others is not None:
+                if others > discarder:
+                    self.add_error(
+                        f'{level}_others',
+                        "Others can't pay more than the discarder.",
+                    )
+        return data

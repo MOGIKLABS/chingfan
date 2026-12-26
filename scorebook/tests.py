@@ -1,12 +1,13 @@
 """Automated tests for the scorebook."""
 
 from datetime import date
+from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.test import TestCase
 
-from .models import GameNight, Hand, Player
+from .models import GameNight, Hand, HouseRules, Player
 
 
 class TableTests(TestCase):
@@ -331,3 +332,95 @@ class MoneyTests(TestCase):
         response = self.client.get('/')
         self.assertContains(response, 'Won £16.00')
         self.assertContains(response, 'Lost £16.00')
+
+
+class HouseRulesTests(TestCase):
+    """Setting your own prices."""
+
+    prices = {
+        'minimum_fan': 3,
+        'low_discarder': '0.50',
+        'low_others': '0.20',
+        'middle_fan': 4,
+        'middle_discarder': '0.70',
+        'middle_others': '0.30',
+        'top_fan': 7,
+        'top_discarder': '1.00',
+        'top_others': '0.50',
+        'self_draw': '1.00',
+        'false_win': '2.00',
+    }
+
+    def setUp(self):
+        """Log in as someone who has never set any rules."""
+        users = get_user_model().objects
+        self.host = users.create_user('host')
+        self.other = users.create_user('other')
+        self.client.force_login(self.host)
+
+    def save(self, **changes):
+        """Send the form with some prices changed."""
+        return self.client.post(
+            '/rules/', {**self.prices, **changes}, follow=True
+        )
+
+    def start_night(self):
+        """Start a night through the website, and return it."""
+        self.client.post('/nights/new/', NightTests.form)
+        return GameNight.objects.first()
+
+    def test_prices_are_already_filled_in(self):
+        """The form opens with the usual prices."""
+        form = self.client.get('/rules/').context['form']
+        for name, value in self.prices.items():
+            self.assertEqual(form[name].value(), Decimal(value), name)
+
+    def test_my_prices_are_remembered(self):
+        """They are there next time, and used for the next night."""
+        self.assertContains(self.save(top_discarder='5'), 'rules saved.')
+        self.save(low_others='0.10', top_discarder='5')
+        self.assertEqual(HouseRules.objects.count(), 1)
+        self.assertContains(self.client.get('/rules/'), 'value="5.00"')
+        night = self.start_night()
+        self.assertEqual(night.top_discarder, 5)
+        self.assertEqual(night.low_others, Decimal('0.10'))
+        page = self.client.get(f'/nights/{night.pk}/')
+        self.assertContains(page, '£5.00')
+
+    def test_old_nights_keep_their_prices(self):
+        """Changing the rules doesn't alter a night already started."""
+        night = self.start_night()
+        self.save(top_discarder='5')
+        night.refresh_from_db()
+        self.assertEqual(night.top_discarder, 1)
+
+    def test_editing_a_night_keeps_its_prices(self):
+        """Fixing a name doesn't bring in the new prices."""
+        night = self.start_night()
+        self.save(top_discarder='5')
+        self.client.post(
+            f'/nights/{night.pk}/edit/', {**NightTests.form, 'player1': 'E'}
+        )
+        night.refresh_from_db()
+        self.assertEqual(night.top_discarder, 1)
+
+    def test_everyone_has_their_own_rules(self):
+        """My prices don't change anyone else's."""
+        self.save(top_discarder='5')
+        self.client.force_login(self.other)
+        self.assertNotContains(self.client.get('/rules/'), 'value="5.00"')
+
+    def test_mistakes_are_refused(self):
+        """Levels must go up, and nobody pays more than the discarder."""
+        response = self.save(middle_fan=3, low_others='0.60', self_draw='-1')
+        self.assertContains(response, 'more than 3 fan')
+        self.assertContains(response, 'pay more than the discarder')
+        self.assertContains(response, 'greater than or equal to 0')
+        self.assertFalse(HouseRules.objects.exists())
+
+    def test_you_must_log_in(self):
+        """The page is private."""
+        self.client.logout()
+        self.assertRedirects(
+            self.client.get('/rules/'), '/login/?next=/rules/'
+        )

@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import GameNight, Hand, Player
+from .models import GameNight, Hand, HouseRules, Player
 
 
 class PlayerInline(admin.TabularInline):
@@ -26,3 +26,6 @@ class HandAdmin(admin.ModelAdmin):
     """Winning hands."""
 
     list_display = ['winner', 'night', 'fan', 'points']
+
+
+admin.site.register(HouseRules)

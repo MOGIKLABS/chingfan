@@ -16,5 +16,6 @@
     <p class="round"><span lang="zh-HK">{{ night.round_tile }}圈</span> Round</p>
   </div>
   <a class="button money-link" href="{% url 'night_money' night.pk %}"><span lang="zh-HK">計錢</span> Money</a>
+  {% include 'scorebook/prices.html' %}
   <p class="after"><a href="{% url 'home' %}"><span lang="zh-HK">所有牌局</span> All nights</a></p>
 {% endblock %}

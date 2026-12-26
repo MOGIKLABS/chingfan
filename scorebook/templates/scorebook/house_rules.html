@@ -1,0 +1,31 @@
+{% extends 'scorebook/base.html' %}
+
+{% block title %}House rules | ChingFan{% endblock %}
+
+{% block content %}
+  <h1><span lang="zh-HK">規矩</span> House rules</h1>
+  <form class="card" method="post" novalidate>
+    {% csrf_token %}
+    <p>Changes apply to new nights. Nights already started keep their prices.</p>
+    {% for name, fields in form.levels %}
+      <fieldset>
+        <legend>{{ name }}</legend>
+        <div class="three">
+          {% for field in fields %}
+            <div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+          {% endfor %}
+        </div>
+        {% for field in fields %}{% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}{% endfor %}
+      </fieldset>
+    {% endfor %}
+    {% for field in form.single_fields %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button><span lang="zh-HK">儲存</span> Save</button>
+  </form>
+  <p class="after"><a href="{% url 'home' %}"><span lang="zh-HK">返去</span> Back</a></p>
+{% endblock %}
