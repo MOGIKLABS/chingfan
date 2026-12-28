@@ -16,6 +16,51 @@ class Wind(models.TextChoices):
     NORTH = 'north', '北 North'
 
 
+class Tile(models.Model):
+    """One of the 42 different tiles in the set, with its photo.
+
+    The tiles are loaded by a migration, so every copy of the app
+    starts with all 42.
+    """
+
+    class Suit(models.TextChoices):
+        """The groups of tiles in a Hong Kong set."""
+
+        CHARACTERS = 'characters', '萬子 Characters'
+        DOTS = 'dots', '筒子 Dots'
+        BAMBOO = 'bamboo', '索子 Bamboo'
+        WINDS = 'winds', '風牌 Winds'
+        DRAGONS = 'dragons', '三元牌 Dragons'
+        FLOWERS = 'flowers', '花 Flowers'
+        SEASONS = 'seasons', '四季 Seasons'
+
+    code = models.CharField(max_length=5, unique=True)
+    suit = models.CharField(max_length=10, choices=Suit.choices)
+    # Winds and dragons have no number.
+    number = models.PositiveSmallIntegerField(
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(1), MaxValueValidator(9)],
+    )
+    name_en = models.CharField('English name', max_length=30)
+    name_zh = models.CharField('Chinese name', max_length=10)
+    photo = models.CharField(
+        max_length=60,
+        help_text='File name of the photo in static/images/tiles.',
+    )
+
+    class Meta:
+        ordering = ['id']
+
+    def __str__(self):
+        return f'{self.name_zh} {self.name_en}'
+
+    @property
+    def photo_path(self):
+        """Where the photo is, for the static tag."""
+        return f'images/tiles/{self.photo}'
+
+
 class Prices(models.Model):
     """What each hand costs, in pounds.
 

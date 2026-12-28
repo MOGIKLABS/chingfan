@@ -21,6 +21,12 @@ uv run python manage.py runserver
 
 3. Open http://127.0.0.1:8000
 
+## The tiles
+
+The `Tile` table holds the 42 different tiles in a Hong Kong set, photographed from a real one. `migrate` fills it in, and the photos are in `static/images/tiles`.
+
+To see them, run `uv run python manage.py createsuperuser` once, then log in at http://127.0.0.1:8000/admin
+
 ## Put it online
 
 The live site runs on [Vercel](https://vercel.com), with its database on [Neon](https://neon.com). Both are in Frankfurt.

@@ -4,10 +4,11 @@ from datetime import date
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
+from django.contrib.staticfiles import finders
 from django.db import IntegrityError
 from django.test import TestCase
 
-from .models import GameNight, Hand, HouseRules, Player
+from .models import GameNight, Hand, HouseRules, Player, Tile
 
 
 class TableTests(TestCase):
@@ -584,3 +585,40 @@ class HandTests(TestCase):
             response = self.record(self.b, 'self', address=address)
             self.assertContains(response, 'Only the host can')
         self.assertEqual(self.night.hands.get().winner, self.a)
+
+
+class TileTests(TestCase):
+    """The migrations should load the whole set."""
+
+    def test_every_tile_is_there(self):
+        """Nine in each suit, four winds, three dragons, eight bonus."""
+        expected = {
+            'characters': 9, 'dots': 9, 'bamboo': 9, 'winds': 4,
+            'dragons': 3, 'flowers': 4, 'seasons': 4,
+        }
+        for suit, count in expected.items():
+            with self.subTest(suit=suit):
+                self.assertEqual(Tile.objects.filter(suit=suit).count(), count)
+        self.assertEqual(Tile.objects.count(), 42)
+
+    def test_every_tile_has_its_own_photo(self):
+        """No photo is missing or used twice."""
+        photos = {tile.photo_path for tile in Tile.objects.all()}
+        self.assertEqual(len(photos), 42)
+        for photo in photos:
+            with self.subTest(photo=photo):
+                self.assertIsNotNone(finders.find(photo))
+
+    def test_two_tiles_cannot_share_a_code(self):
+        """The code 1w is taken, so a second one is refused."""
+        with self.assertRaises(IntegrityError):
+            Tile.objects.create(
+                code='1w', suit='characters', name_en='Copy', name_zh='一萬'
+            )
+
+    def test_admin_shows_the_photos(self):
+        """The admin list has a picture for all 42 tiles."""
+        boss = get_user_model().objects.create_superuser('boss')
+        self.client.force_login(boss)
+        page = self.client.get('/admin/scorebook/tile/')
+        self.assertContains(page, 'images/tiles/', count=42)
