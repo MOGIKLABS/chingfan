@@ -1,4 +1,5 @@
 {% extends 'scorebook/base.html' %}
+{% load tiles %}
 
 {% block title %}{% if form.instance.pk %}Edit night{% else %}New night{% endif %} | ChingFan{% endblock %}
 
@@ -16,7 +17,7 @@
     <h2><span lang="zh-HK">邊個坐邊</span> Who sits where?</h2>
     {% for wind, field in form.player_fields %}
       <div class="field seat-field">
-        {% include 'scorebook/tile.html' %}
+        {% tile wind %}
         <div>
           {{ field.label_tag }}
           {{ field }}

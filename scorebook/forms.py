@@ -68,7 +68,7 @@ class NightForm(forms.ModelForm):
     def player_fields(self):
         """The four player boxes, each with the wind for its tile."""
         return [
-            (wind.label[0], self[f'player{seat}'])
+            (wind.value, self[f'player{seat}'])
             for seat, wind in enumerate(Wind, start=1)
         ]
 

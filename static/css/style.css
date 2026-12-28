@@ -125,8 +125,16 @@ h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; overflow-wrap: anywher
 .night .actions > :first-child { flex-basis: 100%; }
 
 /* Tiles and the table */
-.tile { flex: none; display: block; width: 52px; height: auto; }
-.tile text { font-family: "Noto Serif HK", PMingLiU, "Songti TC", serif; }
+.tile {
+  flex: none;
+  display: block;
+  width: 52px;
+  height: auto;
+  margin-bottom: 5px;
+  border-radius: 12% / 9%;
+  /* A thin outline, and the green back of the tile below it. */
+  box-shadow: 0 0 0 1px var(--ink), 0 5px 0 1px #0a7a4b;
+}
 .seat-field { display: flex; gap: 16px; align-items: flex-start; }
 .seat-field > div { flex: 1; min-width: 0; }
 .seat-field .tile { margin-top: 20px; }

@@ -232,8 +232,8 @@ class NightTests(TestCase):
         """If seat 2 deals, seat 2 is East and seat 1 is North."""
         self.night.dealer_seat = 2
         self.night.save()
-        winds = [player.wind_tile for player in self.night.players.all()]
-        self.assertEqual(winds, ['北', '東', '南', '西'])
+        winds = [player.wind for player in self.night.players.all()]
+        self.assertEqual(winds, ['north', 'east', 'south', 'west'])
 
 
 class MoneyTests(TestCase):
@@ -622,3 +622,22 @@ class TileTests(TestCase):
         self.client.force_login(boss)
         page = self.client.get('/admin/scorebook/tile/')
         self.assertContains(page, 'images/tiles/', count=42)
+
+    def test_the_game_shows_the_photos(self):
+        """Every page with seats shows the four wind photos."""
+        host = get_user_model().objects.create_user('host')
+        self.client.force_login(host)
+        night = GameNight.objects.create(
+            title='Test night', date=date(2026, 12, 28), host=host
+        )
+        for seat, name in enumerate('ABCD', start=1):
+            Player.objects.create(night=night, name=name, seat=seat)
+        table = f'/nights/{night.pk}/'
+        for page in [
+            '/nights/new/', table, f'{table}money/', f'{table}hands/new/'
+        ]:
+            response = self.client.get(page)
+            for wind in ['East', 'South', 'West', 'North']:
+                with self.subTest(page=page, wind=wind):
+                    self.assertContains(response, f'alt="{wind} Wind"')
+                    self.assertContains(response, f'wind-{wind.lower()}.png')

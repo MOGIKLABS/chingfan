@@ -194,7 +194,7 @@ class GameNight(Prices):
 
     @property
     def round_tile(self):
-        """The round wind as one character, for its tile."""
+        """The round wind as one character."""
         return self.get_round_wind_display()[0]
 
     def price_for(self, fan):
@@ -302,9 +302,9 @@ class Player(models.Model):
         return self.seat == self.night.dealer_seat
 
     @property
-    def wind_tile(self):
+    def wind(self):
         """This player's seat wind. The dealer is always East."""
-        return Wind.labels[(self.seat - self.night.dealer_seat) % 4][0]
+        return Wind.values[(self.seat - self.night.dealer_seat) % 4]
 
     @property
     def score(self):

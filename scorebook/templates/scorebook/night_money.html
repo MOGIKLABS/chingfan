@@ -1,4 +1,5 @@
 {% extends 'scorebook/base.html' %}
+{% load tiles %}
 
 {% block title %}Money, {{ night.title }} | ChingFan{% endblock %}
 
@@ -17,7 +18,7 @@
   <ul class="card results">
     {% for player in night.players.all %}
       <li>
-        {% include 'scorebook/tile.html' with wind=player.wind_tile %}
+        {% tile player.wind %}
         <span class="name">{{ player.name }}</span>
         {% if player.money_change is None %}<span><span lang="zh-HK">未計</span> Not yet</span>{% else %}{% include 'scorebook/money.html' with amount=player.money_change %}{% endif %}
       </li>

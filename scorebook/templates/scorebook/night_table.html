@@ -1,4 +1,5 @@
 {% extends 'scorebook/base.html' %}
+{% load tiles %}
 
 {% block title %}{{ night.title }} | ChingFan{% endblock %}
 
@@ -7,9 +8,8 @@
   <div class="table">
     {% for player in night.players.all %}
       <div class="seat seat{{ player.seat }}">
-        {% include 'scorebook/tile.html' with wind=player.wind_tile %}
+        {% tile player.wind %}
         <strong>{{ player.name }}</strong>
-        <span class="skip">{{ player.wind_tile }}</span>
         <span>{% include 'scorebook/score.html' with amount=player.score %}</span>
         {% if player.is_dealer %}<span class="dealer"><span lang="zh-HK">莊</span> Dealer</span>{% endif %}
       </div>
