@@ -576,7 +576,7 @@ class HandTests(TestCase):
         self.client.force_login(self.other)
         page = self.client.get(f'/nights/{self.night.pk}/')
         self.assertContains(page, '+£3.00')
-        self.assertNotContains(page, 'Someone won!')
+        self.assertNotContains(page, 'Record a win')
         self.assertNotContains(page, '/hands/')
         hand = self.night.hands.get().pk
         for address in [

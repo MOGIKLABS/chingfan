@@ -3,6 +3,7 @@
 {% block title %}House rules | ChingFan{% endblock %}
 
 {% block content %}
+  <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> <span lang="zh-HK">所有牌局</span> All nights</a>
   <h1><span lang="zh-HK">規矩</span> House rules</h1>
   <form class="card" method="post" novalidate>
     {% csrf_token %}
@@ -27,5 +28,4 @@
     {% endfor %}
     <button><span lang="zh-HK">儲存</span> Save</button>
   </form>
-  <p class="after"><a href="{% url 'home' %}"><span lang="zh-HK">返去</span> Back</a></p>
 {% endblock %}

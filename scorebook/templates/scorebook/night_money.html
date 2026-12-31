@@ -4,8 +4,9 @@
 {% block title %}Money, {{ night.title }} | ChingFan{% endblock %}
 
 {% block content %}
+  <a class="back-link" href="{% url 'night_table' night.pk %}"><span aria-hidden="true">←</span> <span lang="zh-HK">返去張枱</span> Back to the table</a>
   <h1><span lang="zh-HK">計錢</span> Money</h1>
-  <p class="after">{{ night.title }}, {{ night.date|date:'j F Y' }}</p>
+  <p class="subtitle">{{ night.title }}, {{ night.date|date:'j F Y' }}</p>
 
   {% with check=night.money_check %}
     {% if check.difference %}
@@ -45,5 +46,4 @@
       <button><span lang="zh-HK">儲存</span> Save</button>
     </form>
   {% endif %}
-  <p class="after"><a href="{% url 'night_table' night.pk %}"><span lang="zh-HK">返去張枱</span> Back to the table</a></p>
 {% endblock %}

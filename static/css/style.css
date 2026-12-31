@@ -28,8 +28,7 @@ body {
 /* Header */
 .top {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 16px;
   align-items: center;
   justify-content: space-between;
   padding: 10px max(16px, calc((100% - 1088px) / 2));
@@ -47,7 +46,9 @@ body {
 }
 .brand img { width: 44px; height: 44px; border-radius: 8px; }
 .who { display: flex; gap: 10px; align-items: center; margin: 0; min-width: 0; }
-.who strong { overflow-wrap: anywhere; }
+.who strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who .small { flex: none; }
+.brand { flex: none; }
 
 /* Messages after something changes */
 .messages p {
@@ -63,9 +64,12 @@ body {
 
 /* Page */
 main { max-width: 560px; margin: 0 auto; padding: 28px 16px 64px; }
-h1 { margin: 0 0 20px; font-size: 34px; line-height: 1.15; text-align: center; }
+h1 { margin: 0 0 20px; font-size: 34px; line-height: 1.15; text-align: center; text-wrap: balance; }
+/* Keep the Chinese and the English each in one piece. */
+h1 [lang], h2 [lang] { display: inline-block; }
+.subtitle { margin: -12px 0 20px; color: var(--muted); font-weight: 650; text-align: center; }
 .card { padding: 24px 20px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
-.card p:first-child { margin-top: 0; }
+.card p:first-child, .card > input[type=hidden] + p { margin-top: 0; }
 .card p:last-child { margin-bottom: 0; }
 .after { text-align: center; }
 a { color: var(--green); font-weight: 700; }
@@ -78,8 +82,8 @@ input:not([type=hidden]) {
   width: 100%;
   min-height: 60px;
   padding: 8px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 16px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
   background: #fff;
   color: var(--ink);
   font: inherit;
@@ -140,6 +144,8 @@ h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; overflow-wrap: anywher
   display: block;
   width: 52px;
   height: auto;
+  /* A soft edge, so the white tiles stand out on the pale cards. */
+  filter: drop-shadow(0 1px 1.5px rgb(25 46 40 / 45%));
 }
 .seat-field { display: flex; gap: 16px; align-items: flex-start; }
 .seat-field > div { flex: 1; min-width: 0; }
@@ -160,6 +166,7 @@ h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; overflow-wrap: anywher
   font-size: 16px;
   text-decoration: none;
 }
+.back-link + h1 { margin-top: 18px; }
 .back-link:hover { background: var(--mint); }
 .night-layout {
   display: grid;
@@ -192,7 +199,7 @@ h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; overflow-wrap: anywher
   justify-content: center;
   align-items: center;
   gap: 10px;
-  width: min(100%, 174px);
+  width: min(100%, 190px);
   min-width: 0;
   min-height: 88px;
   padding: 8px;
@@ -200,9 +207,10 @@ h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; overflow-wrap: anywher
   border-radius: 12px;
   background: var(--rim);
 }
-.seat .tile { width: 50px; }
+.seat .tile { width: 46px; }
 .seat-info { display: grid; justify-items: start; gap: 3px; min-width: 0; }
 .seat-info strong, .seat-score { max-width: 100%; overflow-wrap: anywhere; }
+.seat-info strong, .choice strong { hyphens: auto; }
 .seat-info strong { font-size: 19px; line-height: 1.2; }
 .seat-score { font-size: clamp(17px, 2.15vw, 27px); font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .seat1 { grid-area: east; }
@@ -245,16 +253,16 @@ h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; overflow-wrap: anywher
 .hand-info p { margin: 0; color: var(--muted); font-size: 16px; }
 .hand-fan { flex: none; padding: 3px 8px; border-radius: 6px; background: var(--mint); color: var(--green); font-size: 15px; font-weight: 750; }
 .hand-actions { display: flex; justify-content: end; gap: 8px; }
-.hand-actions a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding-inline: 7px; font-size: 16px; }
+.hand-actions a { padding-inline: 7px; font-size: 16px; line-height: 44px; }
 .hand-actions a:last-child { color: var(--red); }
 .empty-history { margin: 0; color: var(--muted); }
 
 /* Money */
-.notice { margin: 20px 0; padding: 16px; border: 3px solid var(--red); border-radius: 20px; font-weight: 700; }
-.notice.good { border-color: var(--green); }
+.notice { margin: 20px 0; padding: 14px 16px; border: 2px solid var(--red); border-radius: 16px; background: var(--surface); font-weight: 700; }
+.notice.good { border-color: var(--green); background: var(--mint); }
 .results { margin: 0 0 20px; padding: 8px 20px; list-style: none; }
 .results li { display: flex; gap: 14px; align-items: center; min-height: 64px; padding: 8px 0; }
-.results li + li { border-top: 1px solid #ccc; }
+.results li + li { border-top: 1px solid var(--line); }
 .results .tile { width: 36px; }
 .results .name { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; overflow-wrap: anywhere; }
 .results strong { font-size: 20px; text-align: right; }
@@ -271,9 +279,9 @@ legend { margin-bottom: 6px; padding: 0; font-size: 22px; font-weight: 700; over
 .rules-link { margin-top: 12px; }
 .prices { margin-top: 20px; padding: 0 20px; }
 .prices summary { padding: 18px 0; font-size: 20px; font-weight: 700; cursor: pointer; }
-.prices p { margin: 14px 0; }
+.prices p, .prices p:last-child { margin: 14px 0; }
 table { width: 100%; border-collapse: collapse; }
-th, td { padding: 12px 6px; border-top: 1px solid #ccc; text-align: left; vertical-align: top; }
+th, td { padding: 12px 6px; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
 thead th { font-size: 16px; line-height: 1.25; }
 thead span { display: block; }
 .three > div { display: flex; flex-direction: column; justify-content: flex-end; }
@@ -303,6 +311,7 @@ thead span { display: block; }
   text-decoration: none;
 }
 .choice strong { max-width: 100%; font-size: 30px; line-height: 1.15; overflow-wrap: anywhere; }
+.choice .tile + strong { font-size: 24px; }
 .choice:hover { border-color: var(--green); background: var(--mint); }
 .choice[aria-current] { border-color: var(--green); background: var(--green); color: #fff; }
 .choice[aria-current] { outline: 4px solid var(--yellow); outline-offset: -8px; }
@@ -325,7 +334,6 @@ thead span { display: block; }
 .receipt-fan strong { font-size: 32px; line-height: 1; }
 .payment-list { padding: 0; overflow: clip; }
 .payment-list li { padding: 8px 14px; }
-.payment-list li + li { border-color: var(--line); }
 .payment-list li strong { flex: none; font-size: 18px; font-variant-numeric: tabular-nums; }
 .payment-credit { background: var(--mint); }
 
@@ -336,7 +344,7 @@ thead span { display: block; }
 }
 
 @media (max-width: 520px) {
-  .top { gap: 6px 10px; }
+  .top { gap: 10px; padding-inline: 12px; }
   .brand { gap: 6px; font-size: 19px; }
   .brand img { width: 36px; height: 36px; }
   .who { gap: 7px; font-size: 16px; }
@@ -348,14 +356,17 @@ thead span { display: block; }
   .seat { width: min(100%, 105px); min-height: 0; gap: 3px; flex-direction: column; padding: 4px 2px; border-radius: 9px; }
   .seat .tile { width: 34px; }
   .seat-info { justify-items: center; gap: 2px; text-align: center; }
-  .seat-info strong { font-size: 17px; }
+  .seat-info strong { font-size: 16px; }
   .seat-score { font-size: 17px; }
-  .dealer { font-size: 11px; }
+  .dealer { font-size: 12px; }
   .round { width: min(calc(100% - 9px), 94px); gap: 3px; padding: 4px 3px; outline-offset: 2px; }
   .round .tile { width: 29px; }
-  .round-name { font-size: 12px; }
+  .round-name { font-size: 13px; }
   .hand-page { padding: 20px 12px 42px; }
-  .hand-page h1 { font-size: clamp(26px, 7.5vw, 34px); }
+  .three-wide .choice { padding-inline: 2px; }
+  .three-wide .tile + strong { font-size: 16px; }
+  .hand-page h1 { font-size: clamp(20px, 6.4vw, 34px); }
+  .hand-page h2 { font-size: 20px; }
   .payment-list li { gap: 8px; padding-inline: 10px; }
   .payment-list li strong { font-size: 16px; }
 }
