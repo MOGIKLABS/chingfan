@@ -2,27 +2,46 @@
 {% load tiles %}
 
 {% block title %}{{ steps.en }} | ChingFan{% endblock %}
+{% block main_class %}hand-page{% endblock %}
 
 {% block content %}
-  <p class="step"><a href="{% if steps.back %}{{ steps.back }}{% else %}{% url 'night_table' night.pk %}{% endif %}"><span lang="zh-HK">返去</span> Back</a> <span>{{ steps.number }} / 4</span></p>
+  <div class="step">
+    <a class="back-link" href="{% if steps.back %}{{ steps.back }}{% else %}{% url 'night_table' night.pk %}{% endif %}"><span aria-hidden="true">←</span> <span lang="zh-HK">返去</span> Back</a>
+    <div class="step-progress">
+      <span>Step {{ steps.number }} of 4</span>
+      <div class="step-track" aria-hidden="true">
+        {% for marker in '1234' %}<span{% if forloop.counter <= steps.number %} class="complete"{% endif %}></span>{% endfor %}
+      </div>
+    </div>
+  </div>
   <h1><span lang="zh-HK">{{ steps.zh }}</span> {{ steps.en }}</h1>
 
   {% if steps.step == 'result' %}
-    <ul class="card results">
-      {% for row in steps.results %}
-        <li>
-          {% tile row.player.wind %}
-          <span class="name">{{ row.player.name }}</span>
-          {% if row.amount > 0 %}<strong class="won"><span lang="zh-HK">收</span> Gets £{{ row.amount|floatformat:2 }}</strong>{% elif row.amount < 0 %}<strong class="lost"><span lang="zh-HK">畀</span> Pays £{{ row.amount|floatformat:2|slice:'1:' }}</strong>{% else %}<strong>£0.00</strong>{% endif %}
-        </li>
-      {% endfor %}
-    </ul>
-    <p class="after">{% if not steps.hand.false_win %}<b>{{ steps.hand.fan }} <span lang="zh-HK">番</span> fan</b>, {% endif %}{% include 'scorebook/hand_kind.html' with hand=steps.hand %}</p>
+    {% with results=steps.results %}
+      <div class="receipt-heading">
+        <div>
+          {% if not steps.hand.false_win %}<p class="receipt-winner">{{ steps.hand.winner.name }} won</p>{% endif %}
+          <p>{% include 'scorebook/hand_kind.html' with hand=steps.hand %}</p>
+        </div>
+        {% if not steps.hand.false_win %}
+          <p class="receipt-fan"><strong>{{ steps.hand.fan }}</strong> <span lang="zh-HK">番</span> fan</p>
+        {% endif %}
+      </div>
+      <ul class="card results payment-list">
+        {% for row in results %}
+          <li{% if row.amount > 0 %} class="payment-credit"{% endif %}>
+            {% tile row.player.wind %}
+            <span class="name">{{ row.player.name }}</span>
+            {% if row.amount > 0 %}<strong class="won"><span lang="zh-HK">收</span> Gets £{{ row.amount|floatformat:2 }}</strong>{% elif row.amount < 0 %}<strong class="lost"><span lang="zh-HK">畀</span> Pays £{{ row.amount|floatformat:2|slice:'1:' }}</strong>{% else %}<strong>£0.00</strong>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endwith %}
     <form method="post">
       {% csrf_token %}
       {% for name, value in steps.answers.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
       <input type="hidden" name="count" value="{{ count }}">
-      <button><span lang="zh-HK">記低</span> Save</button>
+      <button><span lang="zh-HK">記低</span> Save hand</button>
     </form>
   {% elif steps.step == 'fan' %}
     <div class="choices three-wide">

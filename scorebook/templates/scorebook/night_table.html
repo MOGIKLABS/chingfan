@@ -2,39 +2,65 @@
 {% load tiles %}
 
 {% block title %}{{ night.title }} | ChingFan{% endblock %}
+{% block main_class %}night-page{% endblock %}
 
 {% block content %}
-  <h1>{{ night.title }}</h1>
-  <div class="table">
-    {% for player in night.players.all %}
-      <div class="seat seat{{ player.seat }}">
-        {% tile player.wind %}
-        <strong>{{ player.name }}</strong>
-        <span>{% include 'scorebook/score.html' with amount=player.score %}</span>
-        {% if player.is_dealer %}<span class="dealer"><span lang="zh-HK">莊</span> Dealer</span>{% endif %}
+  <header class="night-heading">
+    <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> <span lang="zh-HK">所有牌局</span> All nights</a>
+    <h1>{{ night.title }}</h1>
+    <time datetime="{{ night.date|date:'Y-m-d' }}">{{ night.date|date:'j F Y' }}</time>
+  </header>
+
+  <div class="night-layout">
+    <section class="table-frame" aria-label="Table seats and scores">
+      <div class="table">
+        {% for player in night.players.all %}
+          <div class="seat seat{{ player.seat }}">
+            {% tile player.wind %}
+            <div class="seat-info">
+              <strong>{{ player.name }}</strong>
+              <span class="seat-score">{% include 'scorebook/score.html' with amount=player.score %}</span>
+              {% if player.is_dealer %}<span class="dealer"><span lang="zh-HK">莊</span> Dealer</span>{% endif %}
+            </div>
+          </div>
+        {% endfor %}
+        <div class="round">
+          <span aria-hidden="true">{% tile night.round_wind %}</span>
+          <span class="round-name"><span lang="zh-HK">{{ night.round_tile }}圈</span> {{ night.round_wind|capfirst }} round</span>
+        </div>
       </div>
-    {% endfor %}
-    <p class="round"><span lang="zh-HK">{{ night.round_tile }}圈</span> Round</p>
+    </section>
+
+    <div class="night-actions">
+      {% if night.host == user %}
+        <a class="button" href="{% url 'hand_new' night.pk %}"><span lang="zh-HK">食糊</span> Record a win</a>
+      {% endif %}
+      <a class="button plain" href="{% url 'night_money' night.pk %}"><span lang="zh-HK">計錢</span> Money log</a>
+      {% include 'scorebook/prices.html' %}
+    </div>
+
+    <section class="hand-history card" aria-labelledby="history-title">
+      <h2 id="history-title"><span lang="zh-HK">記錄</span> Recorded hands</h2>
+      {% if hands %}
+        <ol class="hand-list">
+          {% for hand in hands %}
+            <li>
+              <div class="hand-info">
+                <div><strong>{{ hand.winner.name }}</strong><p>{% include 'scorebook/hand_kind.html' %}</p></div>
+                {% if not hand.false_win %}<span class="hand-fan">{{ hand.fan }} <span lang="zh-HK">番</span> fan</span>{% endif %}
+              </div>
+              {% if night.host == user %}
+                <div class="hand-actions">
+                  <a href="{% url 'hand_edit' hand.pk %}" aria-label="Edit {{ hand.winner.name }}'s hand"><span lang="zh-HK">改</span> Edit</a>
+                  <a href="{% url 'hand_delete' hand.pk %}" aria-label="Delete {{ hand.winner.name }}'s hand"><span lang="zh-HK">刪除</span> Delete</a>
+                </div>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="empty-history"><span lang="zh-HK">未有記錄</span> No hands recorded yet.</p>
+      {% endif %}
+    </section>
   </div>
-  {% if night.host == user %}
-    <a class="button money-link" href="{% url 'hand_new' night.pk %}"><span lang="zh-HK">食糊</span> Someone won!</a>
-  {% endif %}
-  <a class="button plain money-link" href="{% url 'night_money' night.pk %}"><span lang="zh-HK">計錢</span> Money</a>
-  {% include 'scorebook/prices.html' %}
-  {% if hands %}
-    <h2 class="totals"><span lang="zh-HK">記錄</span> Hands so far</h2>
-    <ol class="card results hands">
-      {% for hand in hands %}
-        <li>
-          <span class="name">{{ hand.winner.name }} <small>{% include 'scorebook/hand_kind.html' %}</small></span>
-          {% if not hand.false_win %}<strong>{{ hand.fan }} <span lang="zh-HK">番</span></strong>{% endif %}
-          {% if night.host == user %}
-            <a href="{% url 'hand_edit' hand.pk %}" aria-label="Edit {{ hand.winner.name }}'s hand" lang="zh-HK">改</a>
-            <a href="{% url 'hand_delete' hand.pk %}" aria-label="Delete {{ hand.winner.name }}'s hand" lang="zh-HK">刪除</a>
-          {% endif %}
-        </li>
-      {% endfor %}
-    </ol>
-  {% endif %}
-  <p class="after"><a href="{% url 'home' %}"><span lang="zh-HK">所有牌局</span> All nights</a></p>
 {% endblock %}
