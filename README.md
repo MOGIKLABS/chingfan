@@ -4,7 +4,7 @@ A scorebook for Hong Kong mahjong nights, built with Django.
 
 A host starts a game night, adds four players and records each winning hand. The app shows who pays what and keeps the running totals.
 
-**Live site:** https://chingfan-mogiklabs.vercel.app
+**Live site:** https://chingfan.vercel.app
 
 ![The table on a laptop](docs/screenshots/table-desktop.png)
 
