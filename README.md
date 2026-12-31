@@ -186,6 +186,10 @@ On 31 December 2026, a script used the app in Google Chrome the way people would
 | 14 | Open the hand guide while logged out | All 15 hands show | 15 hands | Pass |
 | 15 | Choose a new dealer and round | The table changes | "Dan is now dealer.", South round | Pass |
 
+### Live site test
+
+On 31 December 2026, the same kind of script used https://chingfan.vercel.app at phone size. It registered, started, renamed and deleted a night, recorded, corrected and deleted a hand, filled in the money log, saved the house rules, logged out and logged back in. Every step passed, the tile photos loaded, and the site gave no errors.
+
 ### Code and accessibility checks
 
 | Check | Covered | Result |
