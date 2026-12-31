@@ -55,8 +55,8 @@
               </div>
               {% if night.host == user %}
                 <div class="hand-actions">
-                  <a href="{% url 'hand_edit' hand.pk %}" aria-label="Edit {{ hand.winner.name }}'s hand"><span lang="zh-HK">改</span> Edit</a>
-                  <a href="{% url 'hand_delete' hand.pk %}" aria-label="Delete {{ hand.winner.name }}'s hand"><span lang="zh-HK">刪除</span> Delete</a>
+                  <a href="{% url 'hand_edit' hand.pk %}"><span lang="zh-HK">改</span> Edit<span class="visually-hidden"> {{ hand.winner.name }}'s hand</span></a>
+                  <a href="{% url 'hand_delete' hand.pk %}"><span lang="zh-HK">刪除</span> Delete<span class="visually-hidden"> {{ hand.winner.name }}'s hand</span></a>
                 </div>
               {% endif %}
             </li>

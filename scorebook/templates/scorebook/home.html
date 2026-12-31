@@ -11,10 +11,10 @@
       <p>{{ night.date|date:'j F Y' }}</p>
       <p>{% for player in night.players.all %}{{ player.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
       <div class="actions">
-        <a class="button" href="{% url 'night_table' night.pk %}" aria-label="Open {{ night.title }}"><span lang="zh-HK">入去</span> Open</a>
+        <a class="button" href="{% url 'night_table' night.pk %}"><span lang="zh-HK">入去</span> Open<span class="visually-hidden"> {{ night.title }}</span></a>
         {% if night.host == user %}
-          <a class="button plain" href="{% url 'night_edit' night.pk %}" aria-label="Edit {{ night.title }}"><span lang="zh-HK">改</span> Edit</a>
-          <a class="button plain" href="{% url 'night_delete' night.pk %}" aria-label="Delete {{ night.title }}"><span lang="zh-HK">刪除</span> Delete</a>
+          <a class="button plain" href="{% url 'night_edit' night.pk %}"><span lang="zh-HK">改</span> Edit<span class="visually-hidden"> {{ night.title }}</span></a>
+          <a class="button plain" href="{% url 'night_delete' night.pk %}"><span lang="zh-HK">刪除</span> Delete<span class="visually-hidden"> {{ night.title }}</span></a>
         {% endif %}
       </div>
     </article>

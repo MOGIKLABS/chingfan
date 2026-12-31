@@ -10,7 +10,7 @@
   <form method="post">
     {% csrf_token %}
     <h2><span lang="zh-HK">乜嘢圈？</span> Which round?</h2>
-    <div class="choices four-wide">
+    <div class="choices">
       {% for value, label in winds %}
         <button class="choice" name="round_wind" value="{{ value }}"{% if value == night.round_wind %} aria-current="true"{% endif %}>{% tile value %}</button>
       {% endfor %}

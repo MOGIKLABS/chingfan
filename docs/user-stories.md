@@ -7,10 +7,10 @@
 **As** a new user, **I want to** create an account **so that** I can see the game nights I play in.
 
 ### Acceptance criteria
-- [ ] The form asks for a username and password, twice
-- [ ] Wrong entries show a clear error beside the field
-- [ ] After registering I am logged in and see a welcome message
-- [ ] Anyone with an account can start a game night, and becomes its host
+- [x] The form asks for a username and password, twice
+- [x] Wrong entries show a clear error beside the field
+- [x] After registering I am logged in and see a welcome message
+- [x] Anyone with an account can start a game night, and becomes its host
 
 ---
 
@@ -21,10 +21,10 @@
 **As** a registered user, **I want to** log in and out **so that** only I can use my account.
 
 ### Acceptance criteria
-- [ ] My name shows on every page while I am logged in
-- [ ] Pages say when I am not logged in
-- [ ] Logging out shows a message
-- [ ] Opening a private page while logged out sends me to log in
+- [x] My name shows on every page while I am logged in
+- [x] Pages say when I am not logged in
+- [x] Logging out shows a message
+- [x] Opening a private page while logged out sends me to log in
 
 ---
 
@@ -35,10 +35,10 @@
 **As** a host, **I want to** create a game night with four players **so that** we can start scoring.
 
 ### Acceptance criteria
-- [ ] I can enter a name, a date and four players
-- [ ] Empty boxes and repeated player names are refused with an error
-- [ ] The new night opens at the table
-- [ ] A success message appears
+- [x] I can enter a name, a date and four players
+- [x] Empty boxes and repeated player names are refused with an error
+- [x] The new night opens at the table
+- [x] A success message appears
 
 ---
 
@@ -49,10 +49,10 @@
 **As** a host, **I want to** edit or delete a game night **so that** I can fix mistakes.
 
 ### Acceptance criteria
-- [ ] The edit form opens with the current details
-- [ ] Delete asks me to confirm first
-- [ ] Both show a message when done
-- [ ] Only the host of that night can do this
+- [x] The edit form opens with the current details
+- [x] Delete asks me to confirm first
+- [x] Both show a message when done
+- [x] Only the host of that night can do this
 
 ---
 
@@ -63,10 +63,10 @@
 **As** someone at the table, **I want to** see who is winning at a glance **so that** nobody has to add up.
 
 ### Acceptance criteria
-- [ ] Each player shows a seat wind tile, name and score
-- [ ] The dealer is marked
-- [ ] The round wind is in the middle
-- [ ] It fits a phone screen without sideways scrolling
+- [x] Each player shows a seat wind tile, name and score
+- [x] The dealer is marked
+- [x] The round wind is in the middle
+- [x] It fits a phone screen without sideways scrolling
 
 ---
 
@@ -106,12 +106,12 @@
 **As** a player, **I want to** see exactly what each person pays **so that** we can settle up quickly.
 
 ### Acceptance criteria
-- [ ] The amounts come from the house rules for that night
-- [ ] On a self-draw, all three pay the top price
-- [ ] On a discard, the discarder pays more than the other two
-- [ ] A false win costs the person who called it the penalty in the house rules
-- [ ] Being the dealer does not change what anyone pays
-- [ ] Payments always add up to zero
+- [x] The amounts come from the house rules for that night
+- [x] On a self-draw, all three pay the top price
+- [x] On a discard, the discarder pays more than the other two
+- [x] A false win costs the person who called it the penalty in the house rules
+- [x] Being the dealer does not change what anyone pays
+- [x] Payments always add up to zero
 
 ---
 
@@ -122,9 +122,9 @@
 **As** a host, **I want to** edit a hand after saving it **so that** a mistake does not spoil the night.
 
 ### Acceptance criteria
-- [ ] The hand opens with its saved answers
-- [ ] All scores update after saving
-- [ ] A message confirms the change
+- [x] The hand opens with its saved answers
+- [x] All scores update after saving
+- [x] A message confirms the change
 
 ---
 
@@ -135,9 +135,9 @@
 **As** a host, **I want to** delete a hand **so that** a hand entered by accident does not count.
 
 ### Acceptance criteria
-- [ ] I am asked to confirm
-- [ ] All scores update
-- [ ] A message confirms it
+- [x] I am asked to confirm
+- [x] All scores update
+- [x] A message confirms it
 
 ---
 
@@ -148,9 +148,9 @@
 **As** a host, **I want to** stop other players changing scores **so that** the record can be trusted.
 
 ### Acceptance criteria
-- [ ] Players do not see add, edit or delete buttons
-- [ ] Typing in the address of an edit page shows a message and sends them back
-- [ ] A player cannot open a night they are not in
+- [x] Players do not see add, edit or delete buttons
+- [x] Typing in the address of an edit page shows a message and sends them back
+- [x] A player cannot open a night they are not in
 
 ---
 
@@ -161,11 +161,11 @@
 **As** a host, **I want to** record what each person starts and finishes with **so that** we know who is up and who is down.
 
 ### Acceptance criteria
-- [ ] I can enter how much money each player starts with
-- [ ] I can enter what each player has left at the end
-- [ ] The page shows how much each player won or lost
-- [ ] If the start and finish totals do not match, the page says so
-- [ ] It works without recording any hands
+- [x] I can enter how much money each player starts with
+- [x] I can enter what each player has left at the end
+- [x] The page shows how much each player won or lost
+- [x] If the start and finish totals do not match, the page says so
+- [x] It works without recording any hands
 
 ---
 
@@ -176,10 +176,10 @@
 **As** a host, **I want to** set our own prices **so that** the app fits how my family plays.
 
 ### Acceptance criteria
-- [ ] I can set the minimum, middle and top prices, and the false win penalty
-- [ ] The prices are already filled in, and I can change any of them
-- [ ] My prices are remembered for the next game night
-- [ ] Changing them does not alter nights already played
+- [x] I can set the minimum, middle and top prices, and the false win penalty
+- [x] The prices are already filled in, and I can change any of them
+- [x] My prices are remembered for the next game night
+- [x] Changing them does not alter nights already played
 
 ---
 
@@ -190,8 +190,8 @@
 **As** someone learning the game, **I want to** see each hand as a picture with its fan **so that** I know what to aim for.
 
 ### Acceptance criteria
-- [ ] Each hand shows its name, fan and example tiles
-- [ ] It works without logging in
+- [x] Each hand shows its name, fan and example tiles
+- [x] It works without logging in
 
 ---
 
@@ -202,8 +202,8 @@
 **As** a host, **I want to** change the round wind or dealer by hand **so that** the seats are right after a drawn game.
 
 ### Acceptance criteria
-- [ ] I choose by tapping a wind tile or player
-- [ ] Seat winds update straight away
+- [x] I choose by tapping a wind tile or player
+- [x] Seat winds update straight away
 
 ---
 
