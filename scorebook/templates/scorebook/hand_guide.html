@@ -1,0 +1,21 @@
+{% extends 'scorebook/base.html' %}
+{% load static %}
+
+{% block title %}Hand guide | ChingFan{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{% url 'home' %}"><span aria-hidden="true">←</span> {% if user.is_authenticated %}<span lang="zh-HK">所有牌局</span> All nights{% else %}<span lang="zh-HK">登入</span> Log in{% endif %}</a>
+  <h1><span lang="zh-HK">牌型</span> Hand guide</h1>
+  {% for hand in hands %}
+    <article class="card guide-hand">
+      <div class="guide-heading">
+        <h2><span lang="zh-HK">{{ hand.name_zh }}</span> {{ hand.name_en }}</h2>
+        <span class="hand-fan">{{ hand.fan }} <span lang="zh-HK">番</span> fan</span>
+      </div>
+      <p>{{ hand.about }}</p>
+      <div class="guide-tiles">
+        {% for tile in hand.tiles %}<img class="tile" src="{% static tile.photo_path %}" alt="{{ tile.name_en }}" width="240" height="320" loading="lazy">{% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+{% endblock %}

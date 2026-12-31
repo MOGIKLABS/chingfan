@@ -286,6 +286,16 @@ thead th { font-size: 16px; line-height: 1.25; }
 thead span { display: block; }
 .three > div { display: flex; flex-direction: column; justify-content: flex-end; }
 
+/* Round and dealer */
+.four-wide { grid-template-columns: repeat(4, 1fr); }
+.next-question { margin-top: 32px; }
+
+/* Hand guide */
+.guide-hand { margin-bottom: 16px; }
+.guide-heading { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.guide-tiles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 420px; margin-top: 14px; }
+.guide-tiles .tile { width: 100%; }
+
 /* Recording a hand */
 .step { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -6px 0 20px; font-weight: 700; }
 .step-progress { display: grid; gap: 4px; text-align: right; color: var(--muted); font-size: 16px; }

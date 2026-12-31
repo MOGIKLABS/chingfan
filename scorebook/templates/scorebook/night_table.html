@@ -36,6 +36,10 @@
         <a class="button" href="{% url 'hand_new' night.pk %}"><span lang="zh-HK">食糊</span> Record a win</a>
       {% endif %}
       <a class="button plain" href="{% url 'night_money' night.pk %}"><span lang="zh-HK">計錢</span> Money log</a>
+      {% if night.host == user %}
+        <a class="button plain" href="{% url 'night_round' night.pk %}"><span lang="zh-HK">圈同莊</span> Round and dealer</a>
+        <a class="button plain" href="{% url 'night_accounts' night.pk %}"><span lang="zh-HK">用戶</span> Player accounts</a>
+      {% endif %}
       {% include 'scorebook/prices.html' %}
     </div>
 

@@ -1,0 +1,25 @@
+{% extends 'scorebook/base.html' %}
+{% load tiles %}
+
+{% block title %}Round and dealer | ChingFan{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{% url 'night_table' night.pk %}"><span aria-hidden="true">←</span> <span lang="zh-HK">返去張枱</span> Back to the table</a>
+  <h1><span lang="zh-HK">圈同莊</span> Round and dealer</h1>
+  <p class="subtitle">Both move on by themselves after a win. Use this after a drawn game.</p>
+  <form method="post">
+    {% csrf_token %}
+    <h2><span lang="zh-HK">乜嘢圈？</span> Which round?</h2>
+    <div class="choices four-wide">
+      {% for value, label in winds %}
+        <button class="choice" name="round_wind" value="{{ value }}"{% if value == night.round_wind %} aria-current="true"{% endif %}>{% tile value %}</button>
+      {% endfor %}
+    </div>
+    <h2 class="next-question"><span lang="zh-HK">邊個做莊？</span> Who is dealer?</h2>
+    <div class="choices">
+      {% for player in night.players.all %}
+        <button class="choice" name="dealer_seat" value="{{ player.seat }}"{% if player.is_dealer %} aria-current="true"{% endif %}>{% tile player.wind %}<strong>{{ player.name }}</strong></button>
+      {% endfor %}
+    </div>
+  </form>
+{% endblock %}

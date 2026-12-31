@@ -1,0 +1,24 @@
+{% extends 'scorebook/base.html' %}
+{% load tiles %}
+
+{% block title %}Player accounts | ChingFan{% endblock %}
+
+{% block content %}
+  <a class="back-link" href="{% url 'night_table' night.pk %}"><span aria-hidden="true">←</span> <span lang="zh-HK">返去張枱</span> Back to the table</a>
+  <h1><span lang="zh-HK">用戶</span> Player accounts</h1>
+  <form class="card" method="post" novalidate>
+    {% csrf_token %}
+    <p>Type the username each player registered with. They can then see this night when they log in, but only you can change it. Leave a box empty if someone has no account.</p>
+    {% for player, field in form.rows %}
+      <div class="field seat-field">
+        {% tile player.wind %}
+        <div>
+          {{ field.label_tag }}
+          {{ field }}
+          {% for error in field.errors %}<p class="error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+      </div>
+    {% endfor %}
+    <button><span lang="zh-HK">儲存</span> Save</button>
+  </form>
+{% endblock %}
