@@ -168,6 +168,14 @@ if not DEBUG:
         },
     }
 
+# Reading tiles from a photo, with Google Gemini. Without a key, people
+# can still tap the tiles in.
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
+GEMINI_MODEL = os.environ.get('GEMINI_MODEL') or 'gemini-3.5-flash-lite'
+# The most photos in 24 hours, because each one costs a little.
+SCANS_PER_PERSON = 30
+SCANS_FOR_EVERYONE = 200
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 

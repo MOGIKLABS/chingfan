@@ -1,0 +1,18 @@
+{% load static %}
+{% if can_scan %}
+  <form class="photo-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="step" value="photo">
+    {% for name, value in steps.answers.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <p>Lay the winning tiles flat and face up, flowers too. Keep everything else out of the shot.</p>
+    <label class="button photo-camera"><span><span lang="zh-HK">影相</span> Take a photo</span> <input type="file" name="photo" accept="image/*" capture="environment"></label>
+    <label class="button plain"><span><span lang="zh-HK">揀相</span> Choose a photo</span> <input type="file" name="photo" accept="image/*"></label>
+    <button class="photo-send"><span lang="zh-HK">睇牌</span> Read the tiles</button>
+    <p class="photo-wait" role="status"></p>
+    <p class="help">The photo goes to Google Gemini to be read. ChingFan never saves it.</p>
+  </form>
+  <script src="{% static 'js/photo.js' %}" defer></script>
+{% else %}
+  <p class="notice"><span lang="zh-HK">未開得</span> Photo reading is not switched on yet. You can tap the tiles in instead.</p>
+{% endif %}
+<p class="after"><a href="{{ steps.tiles_link }}"><span lang="zh-HK">自己揀牌</span> Tap in the tiles</a></p>

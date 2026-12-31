@@ -17,6 +17,7 @@ from .forms import (
 )
 from .hand_steps import HandSteps
 from .models import GameNight, Hand, HouseRules, Player
+from .scan import ScanError, is_ready, read_photo
 
 
 def nights_for(user):
@@ -190,6 +191,19 @@ def house_rules(request):
     return render(request, 'scorebook/house_rules.html', {'form': form})
 
 
+def scan_hand(request, steps):
+    """Read the tiles in a photo, then ask the host to check them."""
+    try:
+        codes = read_photo(request.user, request.FILES.get('photo'))
+    except ScanError as error:
+        messages.error(request, str(error))
+        return redirect(request.path + steps.link('photo'))
+    messages.success(
+        request, f'搵到 {len(codes)} 隻牌 Found {len(codes)} tiles.'
+    )
+    return redirect(request.path + steps.link('tiles', tiles='-'.join(codes)))
+
+
 @login_required
 def hand_new(request, pk):
     """Record a winning hand, one question at a time. Host only."""
@@ -202,6 +216,8 @@ def hand_new(request, pk):
         round_wind=night.round_wind,
     )
     steps = HandSteps(hand, request.POST or request.GET)
+    if request.method == 'POST' and steps.step == 'photo':
+        return scan_hand(request, steps)
     if request.method == 'POST' and steps.complete:
         # A second tap on Save arrives after the first hand is in.
         if request.POST.get('count') == str(night.hands.count()):
@@ -214,7 +230,12 @@ def hand_new(request, pk):
     return render(
         request,
         'scorebook/hand_step.html',
-        {'night': night, 'steps': steps, 'count': night.hands.count()},
+        {
+            'night': night,
+            'steps': steps,
+            'count': night.hands.count(),
+            'can_scan': is_ready(),
+        },
     )
 
 
@@ -228,6 +249,8 @@ def hand_edit(request, pk):
     steps = HandSteps(
         hand, request.POST or request.GET or HandSteps.saved_answers(hand)
     )
+    if request.method == 'POST' and steps.step == 'photo':
+        return scan_hand(request, steps)
     if request.method == 'POST' and steps.complete:
         steps.fill_in()
         hand.save()
@@ -238,7 +261,9 @@ def hand_edit(request, pk):
         messages.success(request, '改好咗 Hand updated.')
         return redirect('night_table', pk=night.pk)
     return render(
-        request, 'scorebook/hand_step.html', {'night': night, 'steps': steps}
+        request,
+        'scorebook/hand_step.html',
+        {'night': night, 'steps': steps, 'can_scan': is_ready()},
     )
 
 

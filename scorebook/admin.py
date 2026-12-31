@@ -4,7 +4,7 @@ from django.contrib import admin
 from django.templatetags.static import static
 from django.utils.html import format_html
 
-from .models import GameNight, Hand, HouseRules, Player, Tile
+from .models import GameNight, Hand, HouseRules, PhotoScan, Player, Tile
 
 
 class PlayerInline(admin.TabularInline):
@@ -52,3 +52,4 @@ class TileAdmin(admin.ModelAdmin):
 
 
 admin.site.register(HouseRules)
+admin.site.register(PhotoScan)

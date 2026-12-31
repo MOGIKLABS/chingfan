@@ -337,6 +337,30 @@ thead span { display: block; }
 .payment-list li strong { flex: none; font-size: 18px; font-variant-numeric: tabular-nums; }
 .payment-credit { background: var(--mint); }
 
+/* Counting the fan from a photo or from tapped tiles */
+.count-for-me { display: grid; gap: 10px; margin-bottom: 26px; }
+.photo-form { display: grid; gap: 12px; }
+.photo-form p { margin: 0; }
+.photo-form .button { flex-wrap: wrap; margin: 0; }
+/* The camera button only makes sense on a phone or tablet. */
+@media (hover: hover) and (pointer: fine) { .photo-camera { display: none; } }
+.photo-form.ready input[type=file] { position: absolute; width: 1px; min-height: 0; height: 1px; padding: 0; opacity: 0; }
+.photo-form.ready .photo-send { display: none; }
+.photo-form .button:focus-within { outline: 4px solid #1746a2; outline-offset: 2px; }
+.photo-form.busy .button { opacity: .45; pointer-events: none; }
+.photo-wait { font-size: 20px; font-weight: 700; text-align: center; }
+.hand-check { margin-bottom: 16px; padding: 14px; }
+.tile-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tile-row a { display: block; border-radius: 8px; }
+.tile-row a:hover { outline: 3px solid var(--green); }
+.tile-row .tile { width: 48px; }
+.used-up { opacity: .3; }
+.extras-title { margin-top: 28px; }
+.extra { min-height: 84px; }
+.extra strong { font-size: 24px; }
+.tile-picker { margin-top: 32px; }
+.tile-picker h3 { margin: 16px 0 8px; font-size: 18px; }
+
 @media (max-width: 820px) {
   .night-page { max-width: 600px; }
   .night-layout { grid-template: "table" "actions" "history" / minmax(0, 1fr); gap: 12px; }

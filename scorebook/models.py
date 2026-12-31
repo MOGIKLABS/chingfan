@@ -60,6 +60,29 @@ class Tile(models.Model):
         """Where the photo is, for the static tag."""
         return f'images/tiles/{self.photo}'
 
+    @property
+    def small_path(self):
+        """A small copy, for pages that show many tiles at once."""
+        name = self.photo.rsplit('.', 1)[0]
+        return f'images/tiles/small/{name}.webp'
+
+
+class PhotoScan(models.Model):
+    """One use of the photo reader, to keep the cost down.
+
+    This only notes who and when. The photo is never saved.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='photo_scans',
+    )
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    def __str__(self):
+        return f'{self.user}, {self.created:%d %b %Y %H:%M}'
+
 
 class Prices(models.Model):
     """What each hand costs, in pounds.

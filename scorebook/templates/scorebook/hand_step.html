@@ -43,7 +43,19 @@
       <input type="hidden" name="count" value="{{ count }}">
       <button><span lang="zh-HK">記低</span> Save hand</button>
     </form>
+  {% elif steps.step == 'photo' %}
+    {% include 'scorebook/step_photo.html' %}
+  {% elif steps.step == 'tiles' %}
+    {% include 'scorebook/step_tiles.html' %}
   {% elif steps.step == 'fan' %}
+    <div class="count-for-me">
+      {% if steps.codes and steps.counted.enough %}
+        <a class="button" href="{{ steps.counted.link }}"><span lang="zh-HK">啲牌計到 {{ steps.counted.total }} 番</span> The tiles make {{ steps.counted.total }} fan</a>
+      {% endif %}
+      <a class="button plain" href="{{ steps.photo_link }}"><span lang="zh-HK">影相計番</span> Use a photo</a>
+      <a class="button plain" href="{{ steps.tiles_link }}">{% if steps.codes %}<span lang="zh-HK">對牌</span> Check the tiles{% else %}<span lang="zh-HK">自己揀牌</span> Tap in the tiles{% endif %}</a>
+    </div>
+    <h2><span lang="zh-HK">定係自己計咗？</span> Or already counted?</h2>
     <div class="choices three-wide">
       {% for choice in steps.fan_choices %}
         <a class="choice" href="{{ choice.link }}"{% if choice.chosen %} aria-current="true"{% endif %}><strong>{{ choice.fan }}</strong> <span><span lang="zh-HK">番</span> fan</span></a>

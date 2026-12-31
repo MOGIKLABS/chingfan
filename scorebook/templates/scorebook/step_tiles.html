@@ -1,0 +1,60 @@
+{% load static %}
+<section class="card hand-check" aria-label="The hand">
+  {% if steps.codes %}
+    <p>Tap a wrong tile to take it out.</p>
+    <div class="tile-row">
+      {% for choice in steps.hand_tiles %}
+        <a href="{{ choice.link }}" aria-label="Take out {{ choice.tile.name_en }}"><img class="tile" src="{% static choice.tile.small_path %}" alt="" width="120" height="160"></a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p>Tap the winning tiles below, flowers too.</p>
+  {% endif %}
+</section>
+
+{% with counted=steps.counted %}
+  {% if counted %}
+    <div class="receipt-heading">
+      <p class="receipt-winner"><span lang="zh-HK">一共</span> Total</p>
+      <p class="receipt-fan"><strong>{{ counted.total }}</strong> <span lang="zh-HK">番</span> fan</p>
+    </div>
+    <ul class="card results">
+      {% for pattern in counted.patterns %}
+        <li><span class="name"><span lang="zh-HK">{{ pattern.zh }}</span> {{ pattern.en }}</span><strong>{{ pattern.fan }}</strong></li>
+      {% endfor %}
+    </ul>
+    {% if counted.sum > counted.total %}<p class="after">Counting stops at {{ counted.total }} fan.</p>{% endif %}
+    {% if counted.enough %}
+      <a class="button" href="{{ counted.link }}"><span lang="zh-HK">啱喇</span> Use {{ counted.total }} fan</a>
+    {% else %}
+      <p class="notice"><span lang="zh-HK">唔夠番</span> This table needs {{ night.minimum_fan }} fan to win.</p>
+    {% endif %}
+    <h2 class="extras-title"><span lang="zh-HK">仲有冇？</span> Anything else?</h2>
+    <div class="choices">
+      {% for choice in steps.extra_choices %}
+        <a class="choice extra" href="{{ choice.link }}"{% if choice.chosen %} aria-current="true"{% endif %}><strong lang="zh-HK">{{ choice.zh }}</strong> <span>{{ choice.en }}</span></a>
+      {% endfor %}
+    </div>
+  {% elif steps.tile_count >= 14 %}
+    <p class="notice"><span lang="zh-HK">未食到糊</span> These {{ steps.tile_count }} tiles are not a winning hand. Look for a wrong, missing or extra tile.</p>
+  {% elif steps.codes %}
+    <p class="notice"><span lang="zh-HK">未夠牌</span> {{ steps.tile_count }} tile{{ steps.tile_count|pluralize }} so far. A hand has 14, plus 1 for each kong. Flowers are extra.</p>
+  {% endif %}
+{% endwith %}
+
+<section class="tile-picker" id="pick">
+  <h2><span lang="zh-HK">加牌</span> Add a tile</h2>
+  {% for suit, choices in steps.tile_groups.items %}
+    <h3>{{ suit }}</h3>
+    <div class="tile-row">
+      {% for choice in choices %}
+        {% if choice.link %}
+          <a href="{{ choice.link }}#pick" aria-label="Add {{ choice.tile.name_en }}"><img class="tile" src="{% static choice.tile.small_path %}" alt="" width="120" height="160"></a>
+        {% else %}
+          <span class="used-up"><img class="tile" src="{% static choice.tile.small_path %}" alt="{{ choice.tile.name_en }}, all used" width="120" height="160"></span>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endfor %}
+</section>
+<p class="after"><a href="{{ steps.photo_link }}"><span lang="zh-HK">再影過</span> Take another photo</a></p>
